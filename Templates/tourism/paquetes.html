@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ExploraMundo - Paquetes</title>
+  <style>
+:root {
+  --verde: #1fa67a;
+  --azul: #0b76ff;
+  --gris: #6b7280;
+  --radio: 10px;
+  font-family: "Inter", sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f7f9fb;
+  padding: 10px 15px;
+  color: #0f172a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+header h1 {
+  font-size: 22px;
+  margin-bottom: 5px;
+}
+
+header p {
+  color: var(--gris);
+  font-size: 14px;
+  margin: 0;
+}
+
+.paquetes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  width: 100%;
+  max-width: 950px;
+}
+
+.paquete {
+  background: white;
+  border-radius: var(--radio);
+  overflow: hidden;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.paquete:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+}
+
+.paquete img {
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+}
+
+.contenido {
+  padding: 14px 16px 18px;
+}
+
+h3 {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+p {
+  color: var(--gris);
+  font-size: 13px;
+  margin: 0 0 8px;
+  line-height: 1.4;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+
+li {
+  background: rgba(31, 166, 122, 0.1);
+  color: var(--verde);
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.precio {
+  color: var(--azul);
+  font-weight: 700;
+  font-size: 15px;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.boton {
+  display: inline-block;
+  background: linear-gradient(90deg, var(--azul), var(--verde));
+  color: white;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: 0.3s ease;
+}
+
+.boton:hover {
+  opacity: 0.85;
+}
+
+  </style>
+</head>
+<body>
+      {% include 'partials/home1.html' %}
+
+  <header class="pt-5">
+    <h1>Paquetes Recomendados</h1>
+    <p>Encuentra las mejores combinaciones de vuelos, hospedaje y actividades.</p>
+  </header>
+
+  <section class="paquetes">
+    <div class="paquete">
+      <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1200" alt="Paquete playa">
+      <div class="info">
+        <h3>Escapada Playa 4 días</h3>
+        <p>Vuelo + hotel 4* + actividades incluidas.</p>
+        <ul>
+          <li>Vuelo incluido</li>
+          <li>Traslados</li>
+          <li>Desayuno</li>
+        </ul>
+        <span class="price">$680 / persona</span>
+        <a href="{% url 'turism:detalles'%}">Reservar</a>
+      </div>
+    </div>
+
+    <div class="paquete">
+      <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?q=80&w=1200" alt="Paquete montaña">
+      <div class="info">
+        <h3>Aventura de montaña 6 días</h3>
+        <p>Guía experto + equipo incluido.</p>
+        <ul>
+          <li>Guía profesional</li>
+          <li>Equipo</li>
+          <li>Comidas</li>
+        </ul>
+        <span class="price">$995 / persona</span>
+        <a href="{% url 'turism:detalles'%}">Reservar</a>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

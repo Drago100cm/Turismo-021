@@ -1,0 +1,89 @@
+{% load static %}
+
+<div class="modal-dialog modal-dialog-centered modal-lg">
+  <div class="modal-content">
+    <div class="modal-header bg-light p-3">
+      <h5 class="modal-title">Crear nuevo paquete</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" action="{% url 'turism:package_create' %}">
+      {% csrf_token %}
+
+      <div class="modal-body">
+        <div class="row gy-4 mb-4">
+
+          <!-- Imagen con preview -->
+          <div class="col-12 d-flex justify-content-center">
+            <div class="image-upload-wrapper position-relative" style="width:120px; height:120px; cursor:pointer;">
+              <!-- Preview -->
+              <img id="imagePreview"
+                   src="https://via.placeholder.com/200?text=Agregar+Imagen"
+                   class="img-fluid rounded"
+                   style="width:100%; height:100%; object-fit:cover;"
+                   alt="Vista previa">
+
+              <!-- Input file encima del preview -->
+              <input type="file" id="id_image" name="image" accept="image/*"
+                     style="position:absolute; inset:0; opacity:0; cursor:pointer; z-index:2;">
+
+              <!-- Overlay de texto -->
+              <div class="overlay position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+                   style="color:#fff; font-weight:600; font-size:.9rem; background:rgba(0,0,0,.25); z-index:1;">
+                Clic para subir imagen
+              </div>
+            </div>
+          </div>
+
+          <!-- Nombre -->
+          <div class="col-md-4">
+            <label class="form-label">Nombre</label>
+            {{ form.nombre }}
+          </div>
+
+          <!-- Productos (selectpicker) -->
+          <div class="col-md-4">
+            <label class="form-label">Productos</label>
+            {{ form.productos }}
+            {# Asegúrate en el ModelForm: class="selectpicker" (sin form-control), data-live-search, etc. #}
+          </div>
+
+          <!-- Duración -->
+          <div class="col-md-4">
+            <label class="form-label">Duración (días)</label>
+            {{ form.duracion_dias }}
+          </div>
+
+          <!-- Precio -->
+          <div class="col-md-12">
+            <label class="form-label">Precio Total</label>
+            {{ form.precio_total }}
+          </div>
+
+          <!-- Descripción -->
+          <div class="col-md-12">
+            <label class="form-label">Descripción</label>
+            {{ form.descripcion }}
+          </div>
+
+          <!-- Disponible (opcional si lo usas en create) -->
+          {% if form.disponible %}
+          <div class="col-md-12">
+            <div class="form-check form-switch">
+              {{ form.disponible }}
+              <label class="form-check-label ms-2" for="{{ form.disponible.id_for_label }}">Disponible</label>
+            </div>
+          </div>
+          {% endif %}
+
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
+        <button type="submit" class="btn btn-sm btn-success">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+

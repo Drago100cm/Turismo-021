@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ExploraMundo - Experiencias</title>
+  <style>
+:root {
+  --verde: #1fa67a;
+  --azul: #0b76ff;
+  --gris: #6b7280;
+  --radio: 14px;
+  font-family: "Inter", sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f7f9fb;
+  padding: 40px 20px;
+  color: #0f172a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 40px;
+  max-width: 700px;
+}
+
+.testimonios {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+  width: 100%;
+  max-width: 1100px;
+}
+
+.tarjeta {
+  background: white;
+  padding: 20px;
+  border-radius: var(--radio);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.tarjeta:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.perfil {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.avatar {
+  width: 48px;
+  height: 48px;
+  background: linear-gradient(135deg, var(--azul), var(--verde));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 700;
+  font-size: 17px;
+  margin-right: 10px;
+}
+
+.info {
+  flex: 1;
+  margin-left: 10px;
+}
+
+.estrellas {
+  color: #f5a623;
+  font-size: 15px;
+}
+
+.tarjeta p {
+  margin-top: 10px;
+  color: var(--gris);
+  font-size: 15px;
+}
+
+.detalle {
+  margin-top: 10px;
+  background: #f9fafb;
+  border-left: 4px solid var(--azul);
+  padding: 10px;
+  border-radius: 10px;
+  color: #374151;
+  font-size: 14px;
+}
+
+  </style>
+</head>
+<body>
+    {% include 'partials/home1.html' %}
+  <header class="pt-5">
+    <h1>Experiencias de Nuestros Viajeros</h1>
+    <p>Opiniones reales y calificaciones de quienes ya exploraron el mundo con nosotros.</p>
+  </header>
+
+  <section class="testimonios">
+    <div class="tarjeta">
+      <div class="perfil">
+        <div class="avatar">MJ</div>
+        <div>
+          <strong>María Jiménez</strong><br>
+          <span>Viajera frecuente</span>
+        </div>
+        <div class="estrellas">★★★★★</div>
+      </div>
+      <p>"La reserva fue super sencilla y el paquete cumplió todas las expectativas. ¡100% recomendado!"</p>
+    </div>
+
+    <div class="tarjeta">
+      <div class="perfil">
+        <div class="avatar">AL</div>
+        <div>
+          <strong>Alan López</strong><br>
+          <span>Fotógrafo</span>
+        </div>
+        <div class="estrellas">★★★★☆</div>
+      </div>
+      <p>"Excelentes paisajes y buen transporte. Hubo algunos detalles con el alojamiento, pero se resolvió rápido."</p>
+    </div>
+
+    <div class="tarjeta">
+      <div class="perfil">
+        <div class="avatar">CR</div>
+        <div>
+          <strong>Carla Rodríguez</strong><br>
+          <span>Tour cultural</span>
+        </div>
+        <div class="estrellas">★★★★★</div>
+      </div>
+      <p>"Gastronomía increíble y guías muy amables. La app facilitó toda la experiencia."</p>
+    </div>
+  </section>
+</body>
+</html>

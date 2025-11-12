@@ -1,0 +1,52 @@
+{% load static %}
+{% include 'django_quill/media.html' %}
+
+<div class="modal-dialog modal-dialog-centered modal-lg">
+  <div class="modal-content">
+    <div class="modal-header bg-light p-3">
+      <h5 class="modal-title">Crear nueva reserva</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" action="{% url 'turism:reservation_edit' object.id%}">
+      {% csrf_token %}
+      <div class="modal-body">
+        <div class="row gy-4 mb-4">
+
+          <div class="col-md-4">
+            <label>cliente</label>
+            {{ form.cliente }}
+          </div>
+
+          <div class="col-md-4">
+            <label>paquete</label>
+            {{ form.paquete }}
+          </div>
+
+          <div class="col-md-12">
+            <label>Fecha de reserva</label>
+            {{ form.fecha_reserva }}
+          </div>
+          <div class="col-md-12">
+            <label>Estado</label>
+            {{ form.estado }}
+          </div>
+          <div class="col-md-12">
+            <label>metodo de pago</label>
+            {{ form.metodo_pago }}
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
+        <button type="submit" class="btn btn-sm btn-success">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+<style>
+.django-quill {
+    height: 1000px; /* Cambia a lo que necesites */
+}
+</style>

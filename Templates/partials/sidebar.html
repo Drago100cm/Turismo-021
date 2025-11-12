@@ -1,0 +1,193 @@
+<!-- sidebar.html -->
+ {% load static %}
+<!-- Backdrop solo para móviles -->
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<div class="sidebar-container" id="sidebarContainer">
+    <div class="sidebar">
+        <div class="sidebar-header" style="padding-top: 70px;"> <!-- Espacio para el navbar -->
+            <img style="width:100px; height:100px;" src="{% static 'media/media/logo.png' %}" alt="Descripción de la imagen">
+        </div>
+        
+        <div class="sidebar-menu">
+            <a href="#" class="menu-item active">
+                <i class="fas fa-home"></i>
+                <span>Inicio</span>
+            </a>
+            {% if "turism.view_paquete" in request.user.get_all_permissions %}
+            <a href="{% url 'turism:user_list' %}" class="menu-item">
+                <i class="fas fa-users"></i>
+                <span>Usuarios</span>
+            </a>
+            {%endif%}
+            {% if "turism.view_paquete" in request.user.get_all_permissions %}
+            <a href="{% url 'turism:packages' %}" class="menu-item">
+                <i class="fas fa-box-open"></i>
+                <span>Paquetes</span>
+            </a>
+            {%endif%}
+            {% if "turism.view_reserva" in request.user.get_all_permissions %}
+            <a href="{% url 'turism:reservations' %}" class="menu-item">
+                <i class="fas fa-calendar-check"></i>
+                <span>Reservas</span>
+            </a>
+            {%endif%}
+
+            {% if "turism.view_producto" in request.user.get_all_permissions %}
+            <a href="{% url 'turism:products' %}" class="menu-item">
+                <i class="fas fa-suitcase-rolling"></i>
+                <span>Productos</span>
+            </a>
+            {%endif%}
+            {% if "turism.view_destino" in request.user.get_all_permissions %}
+            <a href="{% url 'turism:destinations' %}" class="menu-item">
+                <i class="fas fa-map-marked-alt"></i>
+                <span>Destinos</span>
+            </a>
+            {%endif%}
+            {% if "turism.is_staff" %}
+            <a href="{% url 'turism:roles' %}" class="menu-item">
+                <i class="fas fa-users-cog"></i>
+                <span>Grupos</span>
+            </a>
+            {%endif%}
+        </div>
+
+    </div>
+</div>
+
+<style>
+    /* Sidebar styles corregidos */
+    .sidebar-container {
+        position: fixed;
+        top: 0;
+        left: -250px;
+        width: 250px;
+        height: 100vh;
+        z-index: 1020; /* Debajo del navbar pero encima del contenido */
+        transition: left 0.3s ease;
+        pointer-events: none; /* No bloquear interacciones por defecto */
+    }
+
+    .sidebar-container.active {
+        left: 0;
+    }
+
+    .sidebar {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #2c3e50, #4a6cf7);
+        color: white;
+        overflow-y: auto;
+        pointer-events: auto; /* Permitir interacción solo dentro del sidebar */
+    }
+
+    .sidebar-header {
+        padding: 20px;
+        text-align: center;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar-header h2 {
+        font-size: 1.3rem;
+        margin-bottom: 5px;
+    }
+
+    .sidebar-header p {
+        font-size: 0.8rem;
+        opacity: 0.8;
+        margin: 0;
+    }
+
+    .sidebar-menu {
+        padding: 10px 0;
+    }
+
+    .menu-item {
+        display: block;
+        padding: 12px 20px;
+        color: white;
+        text-decoration: none;
+        border-left: 3px solid transparent;
+        transition: all 0.3s ease;
+        pointer-events: auto; /* Permitir clic en los links */
+    }
+
+    .menu-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-left-color: #4a6cf7;
+        text-decoration: none;
+        color: white;
+    }
+
+    .menu-item.active {
+        background: rgba(255, 255, 255, 0.15);
+        border-left-color: #4a6cf7;
+    }
+
+    .menu-item i {
+        margin-right: 10px;
+        width: 20px;
+        text-align: center;
+    }
+
+    /* Backdrop solo para móviles */
+    .sidebar-backdrop {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1015; /* Debajo del sidebar */
+        pointer-events: none; /* No bloquear interacción por defecto */
+    }
+
+    .sidebar-backdrop.active {
+        display: block;
+        pointer-events: auto; /* Solo bloquear interacción cuando está activo en móviles */
+        cursor: pointer;
+    }
+
+    /* Responsive */
+    @media (max-width: 991.98px) {
+        .sidebar-container {
+            width: 280px;
+            left: -280px;
+        }
+
+        .sidebar-backdrop.active {
+            display: block;
+            pointer-events: auto; /* En móviles, el backdrop sí bloquea la interacción */
+        }
+        
+        /* En móviles, deshabilitar interacción con el contenido cuando sidebar está abierto */
+        body.sidebar-open .main-content {
+            pointer-events: none;
+            user-select: none;
+        }
+    }
+
+    /* Para pantallas grandes */
+    @media (min-width: 992px) {
+        .sidebar-backdrop {
+            display: none !important; /* Nunca mostrar backdrop en desktop */
+        }
+        
+        /* En desktop, siempre permitir interacción con el contenido */
+        body.sidebar-open .main-content {
+            pointer-events: auto;
+            user-select: auto;
+        }
+        
+        /* El sidebar en desktop no debe bloquear el contenido */
+        .sidebar-container {
+            pointer-events: none;
+        }
+        
+        .sidebar-container .sidebar {
+            pointer-events: auto;
+        }
+    }
+</style>

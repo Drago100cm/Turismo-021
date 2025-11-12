@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExploraMundo - Plataforma Turística</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        body {
+            color: #333;
+            line-height: 1.6;
+            background-color: #f8f9fa;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #0d6efd 0%, #198754 100%);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            background: linear-gradient(135deg, #198754 0%, #0d6efd 100%);
+        }
+        
+        .btn-outline-primary {
+            color: #198754;
+            border: 2px solid #198754;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-primary:hover {
+            background: #198754;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Header */
+        .navbar {
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+            padding: 15px 0;
+            background-color: rgba(255, 255, 255, 0.95) !important;
+        }
+        
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: #198754;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+        }
+        
+        .navbar-nav .nav-link {
+            font-weight: 500;
+            transition: color 0.3s;
+            margin: 0 10px;
+        }
+        
+        .navbar-nav .nav-link:hover {
+            color: #198754;
+        }
+        
+        /* Hero Section */
+        .hero {
+            padding: 150px 0 100px;
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            text-align: center;
+        }
+        
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 40px;
+        }
+        
+        /* Features Section */
+        .feature-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+            text-align: center;
+            height: 100%;
+            border-top: 4px solid #198754;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+        }
+        
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #0d6efd 0%, #198754 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: white;
+            font-size: 28px;
+        }
+        
+        /* Destinos Section */
+        .destinos {
+            background-color: #f8f9fa;
+        }
+        
+        .destino-card {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+            height: 100%;
+        }
+        
+        .destino-card:hover {
+            transform: translateY(-10px);
+        }
+        
+        .destino-card img {
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .destino-card .card-body {
+            padding: 20px;
+        }
+        
+        .badge-precio {
+            background: linear-gradient(135deg, #0d6efd 0%, #198754 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        /* Testimonials */
+        .testimonials {
+            background: linear-gradient(135deg, #0d6efd 0%, #198754 100%);
+            color: white;
+        }
+        
+        .testimonial-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            height: 100%;
+        }
+        
+        .author-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-right: 15px;
+            border: 2px solid white;
+        }
+        
+        .author-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        /* Stats Section */
+        .stats-item {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .stats-item h3 {
+            font-size: 2.5rem;
+            color: #198754;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        /* CTA Section */
+        .cta {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1520250497590-44786ad6d46e?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 100px 0;
+            text-align: center;
+        }
+        
+        /* Footer */
+        footer {
+            background: #1a1a1a;
+            color: #eee;
+            padding: 70px 0 30px;
+        }
+        
+        .footer-col h3 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: white;
+        }
+        
+        .footer-col ul li {
+            margin-bottom: 12px;
+        }
+        
+        .footer-col ul li a:hover {
+            color: #198754;
+        }
+        
+        .social-icons a {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #333;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+        }
+        
+        .social-icons a:hover {
+            background: #198754;
+            transform: translateY(-3px);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid #333;
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero p {
+                font-size: 1rem;
+            }
+            
+            .feature-card, .testimonial-card {
+                padding: 20px;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Incluir el navbar -->
+    {% include 'partials/home1.html' %}
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="row justify-content-center text-center">
+                <div class="col-lg-8">
+                    <h1 class="display-4 fw-bold">Descubre los destinos más increíbles del mundo</h1>
+                    <p class="lead">Planifica tu próximo viaje con nosotros y vive experiencias únicas que recordarás para siempre.</p>
+                    <div class="mt-4">
+                        <a href="#" class="btn btn-primary btn-lg me-2">Explorar Destinos</a>
+                        <a href="#" class="btn btn-outline-light btn-lg">Saber Más</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- El resto de tu contenido permanece igual -->
+    <!-- Features Section -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row justify-content-center mb-5">
+                <div class="col-lg-6 text-center">
+                    <h2 class="display-5 fw-bold">Por qué elegirnos</h2>
+                    <p class="text-muted">Ofrecemos servicios excepcionales para hacer de tu viaje una experiencia inolvidable</p>
+                </div>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-map-marked-alt"></i>
+                        </div>
+                        <h3>Destinos Exclusivos</h3>
+                        <p>Accede a lugares únicos y experiencias auténticas que no encontrarás en otras plataformas.</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-hand-holding-usd"></i>
+                        </div>
+                        <h3>Mejores Precios</h3>
+                        <p>Garantizamos los mejores precios del mercado con opciones para todos los presupuestos.</p>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <h3>Soporte 24/7</h3>
+                        <p>Nuestro equipo está disponible en todo momento para asistirte durante tu viaje.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Destinos Section -->
+    <section class="destinos py-5">
+        <!--<div class="container">
+            <div class="row justify-content-center mb-5">
+                <div class="col-lg-6 text-center">
+                    <h2 class="display-5 fw-bold">Destinos Populares</h2>
+                    <p class="text-muted">Descubre los lugares más fascinantes para tu próxima aventura</p>
+                </div>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-3">
+                    <div class="destino-card">
+                        <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="card-img-top" alt="Bali">
+                        <div class="card-body">
+                            <span class="badge badge-precio mb-2">Desde $1,200</span>
+                            <h5 class="card-title">Bali, Indonesia</h5>
+                            <p class="card-text">Playas paradisíacas, templos ancestrales y cultura vibrante.</p>
+                            <a href="#" class="btn btn-outline-primary btn-sm">Ver detalles</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-3">
+                    <div class="destino-card">
+                        <img src="https://images.unsplash.com/photo-1539635278303-d4002c07eae3?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="card-img-top" alt="Santorini">
+                        <div class="card-body">
+                            <span class="badge badge-precio mb-2">Desde $1,500</span>
+                            <h5 class="card-title">Santorini, Grecia</h5>
+                            <p class="card-text">Pueblos blancos con vistas al mar Egeo y atardeceres inolvidables.</p>
+                            <a href="#" class="btn btn-outline-primary btn-sm">Ver detalles</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-3">
+                    <div class="destino-card">
+                        <img src="https://images.unsplash.com/photo-1516483638261-f4dbaf036963?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="card-img-top" alt="Tokio">
+                        <div class="card-body">
+                            <span class="badge badge-precio mb-2">Desde $1,800</span>
+                            <h5 class="card-title">Tokio, Japón</h5>
+                            <p class="card-text">Fusión perfecta entre tradición milenaria y tecnología futurista.</p>
+                            <a href="#" class="btn btn-outline-primary btn-sm">Ver detalles</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6 col-lg-3">
+                    <div class="destino-card">
+                        <img src="https://images.unsplash.com/photo-1503919545889-aef636e10ad4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" class="card-img-top" alt="París">
+                        <div class="card-body">
+                            <span class="badge badge-precio mb-2">Desde $1,300</span>
+                            <h5 class="card-title">París, Francia</h5>
+                            <p class="card-text">La ciudad del amor, con su arquitectura icónica y gastronomía exquisita.</p>
+                            <a href="#" class="btn btn-outline-primary btn-sm">Ver detalles</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-5">
+                <a href="{% url 'turism:destinos'%}" class="btn btn-primary">Ver todos los destinos</a>
+            </div>
+        </div>-->
+    </section>
+
+    <!-- Stats Section -->
+    <section class="py-5 bg-white">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-6 col-md-3">
+                    <div class="stats-item">
+                        <h3>50,000+</h3>
+                        <p>Viajeros Satisfechos</p>
+                    </div>
+                </div>
+                
+                <div class="col-6 col-md-3">
+                    <div class="stats-item">
+                        <h3>150+</h3>
+                        <p>Destinos Disponibles</p>
+                    </div>
+                </div>
+                
+                <div class="col-6 col-md-3">
+                    <div class="stats-item">
+                        <h3>15</h3>
+                        <p>Años de Experiencia</p>
+                    </div>
+                </div>
+                
+                <div class="col-6 col-md-3">
+                    <div class="stats-item">
+                        <h3>98%</h3>
+                        <p>Clientes Satisfechos</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="testimonials py-5">
+        <div class="container">
+            <div class="row justify-content-center mb-5">
+                <div class="col-lg-6 text-center">
+                    <h2 class="display-5 fw-bold">Lo que dicen nuestros viajeros</h2>
+                    <p>Experiencias reales de personas que han vivido aventuras increíbles con nosotros</p>
+                </div>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="testimonial-card">
+                        <p class="testimonial-text">"La organización del viaje fue impecable. Cada detalle estaba cuidado y pudimos disfrutar al máximo de nuestra luna de miel en Bali."</p>
+                        <div class="testimonial-author d-flex align-items-center">
+                            <div class="author-avatar">
+                                <img src="https://randomuser.me/api/portraits/women/45.jpg" alt="Usuario">
+                            </div>
+                            <div class="author-details">
+                                <h4>María González</h4>
+                                <p>Viajó a Bali</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="testimonial-card">
+                        <p class="testimonial-text">"Excelente asesoramiento para nuestro viaje familiar. Encontraron actividades para todos, desde los más pequeños hasta los abuelos."</p>
+                        <div class="testimonial-author d-flex align-items-center">
+                            <div class="author-avatar">
+                                <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Usuario">
+                            </div>
+                            <div class="author-details">
+                                <h4>Carlos Rodríguez</h4>
+                                <p>Viajó a Grecia</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="testimonial-card">
+                        <p class="testimonial-text">"El soporte durante el viaje fue excepcional. Cuando tuvimos un inconveniente con el hotel, lo resolvieron en menos de una hora."</p>
+                        <div class="testimonial-author d-flex align-items-center">
+                            <div class="author-avatar">
+                                <img src="https://randomuser.me/api/portraits/women/65.jpg" alt="Usuario">
+                            </div>
+                            <div class="author-details">
+                                <h4>Laura Martínez</h4>
+                                <p>Viajó a Japón</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta">
+        <div class="container">
+            <div class="row justify-content-center text-center">
+                <div class="col-lg-8">
+                    <h2 class="display-5 fw-bold mb-4">¿Listo para tu próxima aventura?</h2>
+                    <p class="lead mb-4">Únete a miles de viajeros que ya han descubierto los destinos más increíbles con nosotros.</p>
+                    <a href="#" class="btn btn-primary btn-lg">Planificar mi viaje</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row g-4 mb-5">
+                <div class="col-lg-4 col-md-6">
+                    <div class="footer-col">
+                        <h3>ExploraMundo</h3>
+                        <p>Tu compañero de confianza para descubrir los destinos más fascinantes del planeta.</p>
+                        <div class="social-icons mt-3">
+                            <a href="#"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#"><i class="fab fa-twitter"></i></a>
+                            <a href="#"><i class="fab fa-instagram"></i></a>
+                            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-2 col-md-6">
+                    <div class="footer-col">
+                        <h3>Enlaces Rápidos</h3>
+                        <ul class="list-unstyled">
+                            <li><a href="#">Inicio</a></li>
+                            <li><a href="{% url 'turism:destinos'%}">Destinos</a></li>
+                            <li><a href="{% url 'turism:paquetes'%}">Paquetes</a></li>
+                            <li><a href="{% url 'turism:experiencias'%}">Experiencias</a></li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6"><!---
+                    <div class="footer-col">
+                        <h3>Destinos Populares</h3>
+                        <ul class="list-unstyled">
+                            <li><a href="#">Bali, Indonesia</a></li>
+                            <li><a href="#">Santorini, Grecia</a></li>
+                            <li><a href="#">Tokio, Japón</a></li>
+                            <li><a href="#">París, Francia</a></li>
+                            <li><a href="#">Machu Picchu, Perú</a></li>
+                        </ul>
+                    </div>-->
+                </div>
+                
+                <div class="col-lg-3 col-md-6">
+                    <div class="footer-col">
+                        <h3>Contacto</h3>
+                        <ul class="list-unstyled">
+                            <li><i class="fas fa-map-marker-alt me-2"></i> Av. del Viajero 123, Madrid</li>
+                            <li><i class="fas fa-phone me-2"></i> +34 912 345 678</li>
+                            <li><i class="fas fa-envelope me-2"></i> info@exploramundo.com</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>&copy; 2023 ExploraMundo. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

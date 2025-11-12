@@ -1,0 +1,107 @@
+{% load static %}
+<link href="{% static 'libs/quill/dist/quill.snow.css' %}" rel="stylesheet" type="text/css" />
+<script src="{% static 'bootstrap-select/dist/js/bootstrap-select.min.js' %}"></script>
+
+<div class="modal-dialog modal-dialog-centered modal-lg">
+  <div class="modal-content">
+    <div class="modal-header bg-light p-3">
+      <h5 class="modal-title" id="exampleModalLabel">
+           Crear Proyecto
+
+      </h5>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal"></button>
+    </div>
+      <ul class="nav nav-tabs nav-justified" role="tablist">
+         <li class="nav-item">
+            <a class="nav-link active" data-bs-toggle="tab" href="#general_info" role="tab">
+               <i class="ri-information-line me-1"></i> Información General
+            </a>
+         </li>
+
+      </ul>
+
+
+    <form method="POST" enctype="multipart/form-data" action="{% url 'turism:project_create'%}">
+      {% csrf_token %}
+      <div class="modal-body">
+        <!-- CONTENIDO DE LOS TABS -->
+          <div class="tab-content mt-3">
+            <!-- TAB 1: Información General -->
+            <div class="tab-pane active" id="general_info" role="tabpanel">
+              <div class="row gy-4 mb-4">
+
+                <!-- Información General -->
+
+                <div class="col-md-4">
+                  <label>Titulo <span class="text-danger">*</span></label>
+                  {{ form.title }}
+                </div>
+                <div class="col-md-4">
+                    <label>fecha inicio<span class="text-danger">*</span></label>
+                    <input type="date" name="fecha_inicio" class="form-control" required>
+                </div>
+                <div class="col-md-4">
+                    <label>fecha Final<span class="text-danger">*</span></label>
+                    <input type="date" name="fecha_final" class="form-control" required>
+                </div>
+
+
+                <div class="col-md-4">
+                  <label>Estatus</label>
+                  {{ form.status }}
+                </div>
+                <div class="col-md-4">
+                  <label>Descripcion</label>
+                  {{ form.descripcion }}
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+      </div>
+      <div class="modal-footer">
+        <div class="hstack gap-2 justify-content-end">
+          <button type="button" class="btn btn-sm btn-secondary" id="next-tab-btn">Siguiente</button>
+          <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
+          <button type="submit" class="btn btn-sm btn-success" id="update-btn">Guardar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<!-- Scripts -->
+<script src="{% static 'libs/quill/dist/quill.min.js' %}"></script>
+<script src="{% static 'libs/quill/dist/quill-resize-module.js' %}"></script>
+
+<script>
+  $(document).ready(function () {
+    // Inicializar selectpicker
+    $('.selectpicker').selectpicker('render');
+
+    // Inicializa Quill
+    Quill.register('modules/resize', window.QuillResizeModule);
+    const quill = new Quill('#service_description_editor', {
+      theme: 'snow',
+      modules: {
+        toolbar: [[{ font: [] }, { size: [] }], ['bold', 'italic', 'underline', 'strike'],
+        [{ color: [] }, { background: [] }], [{ script: 'super' }, { script: 'sub' }],
+        [{ header: [false, 1, 2, 3, 4, 5, 6] }, 'blockquote', 'code-block'],
+        [{ list: 'ordered' }, { list: 'bullet' }, { indent: '-1' }, { indent: '+1' }],
+        ['direction', { align: [] }], ['link', 'image', 'video'], ['clean']],
+        resize: { locale: {} }
+      }
+    });
+
+    const textarea = document.getElementById('notes');
+    quill.root.innerHTML = textarea.value;
+    quill.on('text-change', function () {
+      textarea.value = quill.root.innerHTML;
+    });
+
+    const form = textarea.closest('form');
+    form.onsubmit = function () {
+      textarea.value = quill.root.innerHTML;
+    };
+    });
+</script>

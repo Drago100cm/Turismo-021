@@ -1,0 +1,157 @@
+{% load static %}
+
+<div class="modal-dialog modal-dialog-centered modal-lg">
+  <div class="modal-content">
+    <div class="modal-header bg-light p-3">
+      <h5 class="modal-title" id="exampleModalLabel">
+          Agregar rol
+      </h5>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close-modal"></button>
+    </div>
+
+    <!-- Mostrar mensajes -->
+    {% if messages %}
+    <div class="container mt-3">
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data" action="{% url 'turism:role_create' %}">
+      {% csrf_token %}
+      <div class="modal-body">
+        <!-- Campo para el nombre del rol -->
+        <div class="mb-3">
+          <label for="id_name" class="form-label">Nombre del Rol</label>
+          <input type="text" class="form-control" id="id_name" name="name" required 
+                 value="{{ form.name.value|default:'' }}">
+          {% if form.name.errors %}
+          <div class="text-danger">{{ form.name.errors }}</div>
+          {% endif %}
+        </div>
+
+        <!-- CONTENIDO DE LOS TABS -->
+        <div class="tab-content mt-3">
+          <div class="permissions-section">
+            <h6 class="mb-3">Permisos del Rol</h6>
+            
+            <!-- Grupo de permisos para Usuarios -->
+            <div class="permission-group mb-4">
+              <div class="group-header bg-light p-2 rounded">
+                <h6 class="mb-0">Modelo: Usuario</h6>
+              </div>
+              <div class="group-content p-3 border">
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-check mb-2">
+                      <input class="form-check-input" type="checkbox" name="permission_codenames" value="view_customuser" id="perm_view_customuser">
+                      <label class="form-check-label" for="perm_view_customuser">
+                        Ver usuarios
+                      </label>
+                    </div>
+                    <div class="form-check mb-2">
+                      <input class="form-check-input" type="checkbox" name="permission_codenames" value="add_customuser" id="perm_add_customuser">
+                      <label class="form-check-label" for="perm_add_customuser">
+                        Agregar usuarios
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-check mb-2">
+                      <input class="form-check-input" type="checkbox" name="permission_codenames" value="change_customuser" id="perm_change_customuser">
+                      <label class="form-check-label" for="perm_change_customuser">
+                        Editar usuarios
+                      </label>
+                    </div>
+                    <div class="form-check mb-2">
+                      <input class="form-check-input" type="checkbox" name="permission_codenames" value="delete_customuser" id="perm_delete_customuser">
+                      <label class="form-check-label" for="perm_delete_customuser">
+                        Eliminar usuarios
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Grupo de permisos para Tareas -->
+            <div class="permission-group mb-4">
+              <div class="group-header bg-light p-2 rounded">
+                <h6 class="mb-0">Modelo: Tareas</h6>
+              </div>
+              <div class="group-content p-3 border">
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="form-check mb-2">
+                      <input class="form-check-input" type="checkbox" name="permission_codenames" value="view_tasks" id="perm_view_tasks">
+                      <label class="form-check-label" for="perm_view_tasks">
+                        Ver tareas
+                      </label>
+                    </div>
+                    <div class="form-check mb-2">
+                      <input class="form-check-input" type="checkbox" name="permission_codenames" value="add_tasks" id="perm_add_tasks">
+                      <label class="form-check-label" for="perm_add_tasks">
+                        Agregar tareas
+                      </label>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="form-check mb-2">
+                      <input class="form-check-input" type="checkbox" name="permission_codenames" value="change_tasks" id="perm_change_tasks">
+                      <label class="form-check-label" for="perm_change_tasks">
+                        Editar tareas
+                      </label>
+                    </div>
+                    <div class="form-check mb-2">
+                      <input class="form-check-input" type="checkbox" name="permission_codenames" value="delete_tasks" id="perm_delete_tasks">
+                      <label class="form-check-label" for="perm_delete_tasks">
+                        Eliminar tareas
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Agrega más grupos según tus modelos -->
+            <!-- Proyectos: view_project, add_project, change_project, delete_project -->
+            <!-- Destinos: view_destino, add_destino, change_destino, delete_destino -->
+            <!-- etc... -->
+
+            <!-- Botón para seleccionar todos los permisos -->
+            <div class="mb-3">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="select_all_permissions">
+                <label class="form-check-label" for="select_all_permissions">
+                  Seleccionar todos los permisos
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="hstack gap-2 justify-content-end">
+          <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
+          <button type="submit" class="btn btn-sm btn-success" id="update-btn">Guardar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    // Función para seleccionar/deseleccionar todos los permisos
+    document.getElementById('select_all_permissions').addEventListener('change', function() {
+      const checkboxes = document.querySelectorAll('input[name="permission_codenames"]');
+      checkboxes.forEach(checkbox => {
+        checkbox.checked = this.checked;
+      });
+    });
+  });
+</script>
