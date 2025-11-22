@@ -1,5 +1,4 @@
 {% load static %}
-{% include 'django_quill/media.html' %}
 
 <div class="modal-dialog modal-dialog-centered modal-lg">
   <div class="modal-content">
@@ -12,19 +11,48 @@
       {% csrf_token %}
       <div class="modal-body">
         <div class="row gy-4 mb-4">
+          <div class="col-md-12">
+            <label class="form-label d-block">Imagen</label>
 
-          <div class="col-md-4">
-            <label>Nombre</label>
+            {{ form.imagen }}
+
+            <!-- Recuadro de vista previa (pequeño y centrado) -->
+            <div class="border rounded bg-light mt-2 p-2 position-relative d-flex justify-content-center align-items-center overflow-hidden mx-auto"
+                style="width: 160px; height: 160px;">
+              <span class="text-muted small text-center" id="placeholder-text">
+                Haz clic en el cuadrito para seleccionar una imagen
+              </span>
+
+              <img id="preview-imagen-destino"
+                  src=""
+                  alt="Vista previa"
+                  class="d-none w-100 h-100"
+                  style="object-fit: cover;">
+
+              <!-- Cuadrito en la esquina inferior derecha -->
+              <label for="{{ form.imagen.id_for_label }}"
+                    class="position-absolute bottom-0 end-0 m-1 bg-white border rounded d-flex align-items-center justify-content-center shadow-sm"
+                    style="width: 32px; height: 32px; cursor: pointer;">
+                <i class="ri-image-add-line"></i>
+              </label>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label">Nombre</label>
             {{ form.nombre }}
           </div>
 
-          <div class="col-md-4">
-            <label>País</label>
+          <div class="col-md-6">
+            <label class="form-label">País</label>
             {{ form.pais }}
           </div>
-
+          <div class="col-md-6">
+            <label class="form-label">¿Activo?</label>
+            {{ form.active }}
+          </div>
           <div class="col-md-12">
-            <label>Contenido</label>
+            <label class="form-label">Contenido</label>
             {{ form.content }}
           </div>
         </div>
@@ -37,8 +65,39 @@
     </form>
   </div>
 </div>
+
 <style>
-.django-quill {
-    height: 1000px; /* Cambia a lo que necesites */
-}
+  /* CSS mínimo: solo ocultar el input file */
+  #{{ form.imagen.id_for_label }} {
+    display: none;
+  }
 </style>
+
+<script>
+  (function () {
+    const inputImagen = document.getElementById('{{ form.imagen.id_for_label }}');
+    const previewImg = document.getElementById('preview-imagen-destino');
+    const placeholder = document.getElementById('placeholder-text');
+
+    if (inputImagen && previewImg && placeholder) {
+      inputImagen.addEventListener('change', function (e) {
+        const file = e.target.files[0];
+
+        if (!file) {
+          previewImg.src = '';
+          previewImg.classList.add('d-none');
+          placeholder.classList.remove('d-none');
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function (event) {
+          previewImg.src = event.target.result;
+          previewImg.classList.remove('d-none');
+          placeholder.classList.add('d-none');
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+  })();
+</script>

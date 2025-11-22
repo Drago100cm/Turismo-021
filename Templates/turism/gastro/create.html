@@ -1,0 +1,56 @@
+{% load static %}
+<div class="modal-dialog modal-dialog-centered modal-lg">
+  <div class="modal-content">
+    <div class="modal-header bg-light p-3">
+      <h5 class="modal-title">Agregar</h5>
+      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" action="{% url 'turism:gastronomy_create' %}">
+      {% csrf_token %}
+      <div class="modal-body">
+        <div class="row gy-4 mb-4">
+          <!-- Imagen con preview -->
+          <div class="col-12 d-flex justify-content-center">
+            <div class="image-upload-wrapper position-relative" style="width:120px; height:120px; cursor:pointer;">
+              <!-- Preview -->
+              <img id="imagePreview"
+                   src="https://via.placeholder.com/200?text=Agregar+Imagen"
+                   class="img-fluid rounded"
+                   style="width:100%; height:100%; object-fit:cover;"
+                   alt="Vista previa">
+
+              <!-- Input file encima del preview -->
+              <input type="file" id="id_image" name="imagen" accept="image/*"
+                     style="position:absolute; inset:0; opacity:0; cursor:pointer; z-index:2;">
+
+              <!-- Overlay de texto -->
+              <div class="overlay position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center"
+                   style="color:#fff; font-weight:600; font-size:.9rem; background:rgba(0,0,0,.25); z-index:1;">
+                Clic para subir imagen
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <label>Nombre</label>
+            {{ form.nombre }}
+          </div>
+          <div class="col-md-12">
+            <label>Descripcion</label>
+            {{ form.descripcion }}
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
+        <button type="submit" class="btn btn-sm btn-success">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+<style>
+.django-quill {
+    height: 1000px; /* Cambia a lo que necesites */
+}
+</style>

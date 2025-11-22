@@ -1,59 +1,73 @@
-{% extends 'partials/base.html' %}
+    {% extends 'partials/base.html' %}
+    {% load static %}
+
+    {% block title %}
+    Usuarios
+    {% endblock %}
 
 {% block content %}
 <div class="container mt-4">
     <!-- Header de perfil con imagen de portada y avatar -->
-    <div class="profile-header mb-5">
-        <!-- Portada -->
-        <div class="cover-container position-relative rounded-3 shadow-sm overflow-hidden mb-4">
-            {% if user.cover %}
-            <img src="{{ user.cover.url }}" alt="Portada" class="img-fluid w-100" style="height: 250px; object-fit: cover;">
-            {% else %}
-            <div class="bg-gradient-primary w-100 d-flex align-items-center justify-content-center" style="height: 250px;">
+<div class="profile-header mb-5">
+
+    {# FILA SUPERIOR: BOTÓN A LA DERECHA #}
+    <div class="d-flex justify-content-end mb-2">
+        {% if request.user.is_authenticated and request.user.pk == profile.pk %}
+            <a  onclick="editModal('{% url 'turism:user_edit' profile.id|stringformat:'d' %}')"
+               class="btn btn-sm btn-primary">
+                <i class="ri-edit-line me-1"></i> Editar perfil
+            </a>
+        {% endif %}
+    </div>
+
+    {# PORTADA #}
+    <div class="cover-container position-relative rounded-3 shadow-sm overflow-hidden mb-4">
+        {% if profile.cover %}
+            <img src="{{ profile.cover.url }}" alt="Portada" class="img-fluid w-100"
+                 style="height: 250px; object-fit: cover;">
+        {% else %}
+            <div class="bg-gradient-primary w-100 d-flex align-items-center justify-content-center"
+                 style="height: 250px;">
                 <div class="text-center text-white">
-                    <i class="bi bi-image display-4 d-block"></i>
+                    <i class="ri-image-line display-4 d-block"></i>
                     <small>No tienes una foto de portada</small>
                 </div>
             </div>
-            {% endif %}
-            
-            <!-- Avatar de perfil -->
-            <div class="avatar-container position-absolute start-50 translate-middle" style="bottom: -75px;">
-                <div class="avatar-wrapper position-relative">
-                    {% if user.image %}
-                    <img src="{{ user.image.url }}" alt="Foto de perfil" class="rounded-circle shadow" 
-                         style="width: 150px; height: 150px; object-fit: cover; border: 5px solid #fff;">
-                    {% else %}
-                    <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center shadow" 
-                         style="width: 150px; height: 150px; border: 5px solid #fff;">
-                        <i class="bi bi-person-circle text-light" style="font-size: 5rem;"></i>
-                    </div>
-                    {% endif %}
-                    <button class="btn btn-primary btn-sm rounded-circle position-absolute" 
-                            style="bottom: 10px; right: 10px; width: 32px; height: 32px;" 
-                            data-bs-toggle="tooltip" data-bs-placement="top" title="Cambiar foto">
-                        <i class="bi bi-camera"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
+        {% endif %}
         
-        <!-- Información del usuario -->
-        <div class="profile-info text-center mt-5 pt-4">
-            <h2 class="fw-bold text-primary mb-1">{{ user.first_name }} {{ user.last_name }}</h2>
-            <p class="text-muted mb-2">{{ user.email }}</p>
-            
-            {% if user.is_authenticated %}
-            <div class="badge bg-info text-dark fs-6 mb-3 px-3 py-2">
-                <i class="bi bi-people-fill me-1"></i> {{ user.groups.all.0.name|default:"Sin grupo asignado" }}
+        <!-- Avatar de perfil -->
+        <div class="avatar-container position-absolute start-50 translate-middle" style="bottom: -75px;">
+            <div class="avatar-wrapper position-relative">
+                {% if profile.avatar %}
+                    <img src="{{ profile.avatar.url }}" alt="Foto de perfil" class="rounded-circle shadow"
+                         style="width: 150px; height: 150px; object-fit: cover; border: 5px solid #fff;">
+                {% else %}
+                    <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center shadow"
+                         style="width: 150px; height: 150px; border: 5px solid #fff;">
+                        <i class="ri-user-3-line text-light" style="font-size: 5rem;"></i>
+                    </div>
+                {% endif %}
             </div>
-            {% endif %}
-            
-            <p class="text-muted max-w-600 mx-auto">
-                <i class="bi bi-suitcase-fill me-1"></i> Explora nuestros paquetes turísticos y reserva tu próxima aventura.
-            </p>
         </div>
     </div>
+
+    <!-- Información del usuario -->
+    <div class="profile-info text-center mt-5 pt-4">
+        <h2 class="fw-bold text-primary mb-1">{{ profile.first_name }} {{ profile.last_name }}</h2>
+        <p class="text-muted mb-2">{{ profile.email }}</p>
+        
+        <div class="badge bg-info text-dark fs-6 mb-3 px-3 py-2">
+            <i class="ri-group-line me-1"></i>
+            {{ profile.groups.all.0.name|default:"Cliente" }}
+        </div>
+        
+        <p class="text-muted max-w-600 mx-auto">
+            <i class="ri-suitcase-3-fill me-1"></i>
+            Explora nuestros paquetes turísticos y reserva tu próxima aventura.
+        </p>
+    </div>
+</div>
+
 
     <!-- Estadísticas y acciones rápidas -->
     <div class="row mb-5">
@@ -62,11 +76,15 @@
                 <div class="card-body text-center">
                     <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
                          style="width: 60px; height: 60px;">
-                        <i class="bi bi-calendar-check text-primary fs-3"></i>
+                        <i class="ri-calendar-check-line text-primary fs-3"></i>
                     </div>
-                    <h5 class="card-title">Reservas Activas</h5>
-                    <p class="card-text fs-2 fw-bold text-primary">3</p>
-                    <a href="" class="btn btn-outline-primary btn-sm">Ver todas</a>
+                    <h5 class="card-title">Reservas activas</h5>
+                    <p class="card-text fs-2 fw-bold text-primary">
+                        {{ reservas_activas_count }}
+                    </p>
+                    <a href="{% url 'turism:reservations' %}" class="btn btn-outline-primary btn-sm">
+                        Ver todas
+                    </a>
                 </div>
             </div>
         </div>
@@ -76,11 +94,15 @@
                 <div class="card-body text-center">
                     <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
                          style="width: 60px; height: 60px;">
-                        <i class="bi bi-geo-alt text-success fs-3"></i>
+                        <i class="ri-map-pin-2-line text-success fs-3"></i>
                     </div>
-                    <h5 class="card-title">Destinos Visitados</h5>
-                    <p class="card-text fs-2 fw-bold text-success">7</p>
-                    <a href="" class="btn btn-outline-success btn-sm">Explorar</a>
+                    <h5 class="card-title">Destinos visitados</h5>
+                    <p class="card-text fs-2 fw-bold text-success">
+                        {{ destinos_visitados_count }}
+                    </p>
+                    <a href="{% url 'turism:destinos' %}" class="btn btn-outline-success btn-sm">
+                        Explorar
+                    </a>
                 </div>
             </div>
         </div>
@@ -90,10 +112,12 @@
                 <div class="card-body text-center">
                     <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
                          style="width: 60px; height: 60px;">
-                        <i class="bi bi-star text-warning fs-3"></i>
+                        <i class="ri-star-smile-line text-warning fs-3"></i>
                     </div>
-                    <h5 class="card-title">Puntos de Fidelidad</h5>
-                    <p class="card-text fs-2 fw-bold text-warning">1,250</p>
+                    <h5 class="card-title">Puntos de fidelidad</h5>
+                    <p class="card-text fs-2 fw-bold text-warning">
+                        {{ puntos_fidelidad }}
+                    </p>
                     <a href="#" class="btn btn-outline-warning btn-sm">Canjear</a>
                 </div>
             </div>
@@ -103,39 +127,59 @@
     <!-- Próximos viajes -->
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-header bg-white py-3">
-            <h5 class="mb-0"><i class="bi bi-airplane me-2"></i> Tus próximos viajes</h5>
+            <h5 class="mb-0">
+                <i class="ri-flight-takeoff-line me-2"></i> Tus próximos viajes
+            </h5>
         </div>
         <div class="card-body">
             <div class="row">
-                <div class="col-md-6 mb-3">
-                    <div class="d-flex align-items-center border rounded p-3">
-                        <div class="flex-shrink-0">
-                            <img src="https://via.placeholder.com/80x80" alt="Destino" class="rounded" width="80" height="80">
+                {% if proximas_reservas %}
+                    {% for r in proximas_reservas %}
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex align-items-center border rounded p-3">
+                                <div class="flex-shrink-0">
+                                    {% if r.paquete.image %}
+                                        <img src="{{ r.paquete.image.url }}" alt="{{ r.paquete.nombre }}"
+                                             class="rounded" width="80" height="80"
+                                             style="object-fit: cover;">
+                                    {% else %}
+                                        <img src="https://via.placeholder.com/80x80" alt="Destino"
+                                             class="rounded" width="80" height="80">
+                                    {% endif %}
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <h6 class="mb-1">{{ r.paquete.nombre }}</h6>
+                                    <p class="mb-1 text-muted small">
+                                        <i class="ri-calendar-line me-1"></i>
+                                        Reservado el {{ r.fecha_reserva|date:"d M, Y H:i" }}
+                                    </p>
+                                    {% if r.estado == "confirmada" %}
+                                        <span class="badge bg-info">
+                                            <i class="ri-checkbox-circle-line me-1"></i> Confirmada
+                                        </span>
+                                    {% elif r.estado == "pendiente" %}
+                                        <span class="badge bg-warning text-dark">
+                                            <i class="ri-time-line me-1"></i> Pendiente
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-danger">
+                                            <i class="ri-close-circle-line me-1"></i> Cancelada
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
                         </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="mb-1">Playa del Carmen, México</h6>
-                            <p class="mb-1 text-muted small"><i class="bi bi-calendar me-1"></i> 15 - 22 Oct, 2023</p>
-                            <span class="badge bg-info">Confirmado</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-6 mb-3">
-                    <div class="d-flex align-items-center border rounded p-3">
-                        <div class="flex-shrink-0">
-                            <img src="https://via.placeholder.com/80x80" alt="Destino" class="rounded" width="80" height="80">
-                        </div>
-                        <div class="flex-grow-1 ms-3">
-                            <h6 class="mb-1">Paris, Francia</h6>
-                            <p class="mb-1 text-muted small"><i class="bi bi-calendar me-1"></i> 5 - 12 Dic, 2023</p>
-                            <span class="badge bg-warning text-dark">Pendiente</span>
-                        </div>
-                    </div>
-                </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center mb-0">
+                        Aún no tienes reservas. Empieza a planear tu primer viaje ✈️
+                    </p>
+                {% endif %}
             </div>
             
             <div class="text-center mt-3">
-                <a href="" class="btn btn-outline-primary">
-                    <i class="bi bi-plus-circle me-1"></i> Agregar nueva reserva
+                <a href="{% url 'turism:paquetes' %}" class="btn btn-outline-primary">
+                    <i class="ri-add-circle-line me-1"></i> Agregar nueva reserva
                 </a>
             </div>
         </div>
@@ -144,51 +188,53 @@
     <!-- Acciones rápidas -->
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-white py-3">
-            <h5 class="mb-0"><i class="bi bi-lightning me-2"></i> Acciones rápidas</h5>
+            <h5 class="mb-0">
+                <i class="ri-flashlight-line me-2"></i> Acciones rápidas
+            </h5>
         </div>
         <div class="card-body">
             <div class="row text-center">
                 <div class="col-6 col-md-2 mb-3">
-                    <a href="" class="text-decoration-none">
+                    <a href="{% url 'turism:paquetes' %}" class="text-decoration-none">
                         <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
                              style="width: 60px; height: 60px;">
-                            <i class="bi bi-box-seam text-primary fs-4"></i>
+                            <i class="ri-box-3-line text-primary fs-4"></i>
                         </div>
                         <p class="mb-0 small">Paquetes</p>
                     </a>
                 </div>
                 <div class="col-6 col-md-2 mb-3">
-                    <a href="" class="text-decoration-none">
+                    <a href="{% url 'turism:destinos' %}" class="text-decoration-none">
                         <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
                              style="width: 60px; height: 60px;">
-                            <i class="bi bi-geo-alt text-success fs-4"></i>
+                            <i class="ri-map-pin-line text-success fs-4"></i>
                         </div>
                         <p class="mb-0 small">Destinos</p>
                     </a>
                 </div>
                 <div class="col-6 col-md-2 mb-3">
-                    <a href="" class="text-decoration-none">
+                    <a href="{% url 'turism:reservations' %}" class="text-decoration-none">
                         <div class="bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
                              style="width: 60px; height: 60px;">
-                            <i class="bi bi-calendar-check text-info fs-4"></i>
+                            <i class="ri-calendar-event-line text-info fs-4"></i>
                         </div>
                         <p class="mb-0 small">Reservas</p>
                     </a>
                 </div>
                 <div class="col-6 col-md-2 mb-3">
-                    <a href="" class="text-decoration-none">
+                    <a href="#" class="text-decoration-none">
                         <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
                              style="width: 60px; height: 60px;">
-                            <i class="bi bi-people text-warning fs-4"></i>
+                            <i class="ri-team-line text-warning fs-4"></i>
                         </div>
                         <p class="mb-0 small">Clientes</p>
                     </a>
                 </div>
                 <div class="col-6 col-md-2 mb-3">
-                    <a href="}" class="text-decoration-none">
+                    <a href="#" class="text-decoration-none">
                         <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
                              style="width: 60px; height: 60px;">
-                            <i class="bi bi-truck text-danger fs-4"></i>
+                            <i class="ri-truck-line text-danger fs-4"></i>
                         </div>
                         <p class="mb-0 small">Proveedores</p>
                     </a>
@@ -197,7 +243,7 @@
                     <a href="#" class="text-decoration-none">
                         <div class="bg-secondary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
                              style="width: 60px; height: 60px;">
-                            <i class="bi bi-question-circle text-secondary fs-4"></i>
+                            <i class="ri-question-line text-secondary fs-4"></i>
                         </div>
                         <p class="mb-0 small">Ayuda</p>
                     </a>
@@ -245,13 +291,87 @@
 }
 </style>
 
+
+    <div class="modal fade fadeInUp" id="ModalOptions" data-bs-backdrop="static"></div>
+{% endblock %}
+
+    {% block extra_js %}
 <script>
-// Inicializar tooltips de Bootstrap
 document.addEventListener('DOMContentLoaded', function() {
-    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
-    var tooltipList = tooltipTriggerList.map(function(tooltipTriggerEl) {
-        return new bootstrap.Tooltip(tooltipTriggerEl)
-    })
+    var tooltipTriggerList = [].slice.call(
+        document.querySelectorAll('[data-bs-toggle="tooltip"]')
+    );
+    tooltipTriggerList.map(function(tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
 });
 </script>
-{% endblock %}
+    <script type="text/javascript">
+        function creationModal(url) {
+        $('#ModalOptions').load(url, function () {
+            $(this).modal('show')
+        })
+        }
+        function editModal(url) {
+        $('#ModalOptions').load(url, function () {
+            $(this).modal('show')
+        })
+        }
+        
+        function deleteE(id) {
+        console.log('id recibidooooo es:', id)
+        const swalWithBootstrapButtons = Swal.mixin({
+            customClass: {
+            confirmButton: 'btn btn-success',
+            cancelButton: 'btn btn-danger m-3'
+            },
+            buttonsStyling: false
+        })
+        
+        Swal.fire({
+            html: '<div class="mt-3"><lord-icon src="https://cdn.lordicon.com/wpyrrmcq.json" trigger="loop" delay="700" colors="primary:#c71f16" style="width:100px;height:100px"></lord-icon><div class="mt-4 pt-2 fs-15 mx-5"><h4>¿Está seguro?</h4><p class="text-muted mx-4 mb-0">¡Este cambio no se puede deshacer!</p></div></div>',
+            showCancelButton: true,
+            confirmButtonText: 'Confirmar',
+            cancelButtonText: 'Cancelar',
+            reverseButtons: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+            window.location.href = "{% url 'turism:user_delete' 0 %}".replace('0', id)
+            }
+        })
+        }
+    </script>
+
+    <script>
+        // Funcionalidad de ordenamiento para la tabla
+        document.addEventListener('DOMContentLoaded', function () {
+        const getCellValue = (tr, idx) => tr.children[idx].innerText || tr.children[idx].textContent
+        
+        const comparer = (idx, asc) => (a, b) => ((v1, v2) => (v1 !== '' && v2 !== '' && !isNaN(v1) && !isNaN(v2) ? v1 - v2 : v1.toString().localeCompare(v2)))(getCellValue(asc ? a : b, idx), getCellValue(asc ? b : a, idx))
+        
+        document.querySelectorAll('th[data-sort]').forEach((th) => {
+            th.addEventListener('click', function () {
+            const table = this.closest('table')
+            const tbody = table.querySelector('tbody')
+            const index = Array.from(this.parentNode.children).indexOf(this)
+            const asc = this.getAttribute('data-sort-direction') === 'asc'
+        
+            // Reset all sort directions
+            table.querySelectorAll('th[data-sort]').forEach((header) => {
+                header.removeAttribute('data-sort-direction')
+                header.querySelector('i').className = 'fas fa-sort'
+            })
+        
+            // Set current sort direction
+            this.setAttribute('data-sort-direction', asc ? 'desc' : 'asc')
+            this.querySelector('i').className = asc ? 'fas fa-sort-down' : 'fas fa-sort-up'
+        
+            // Sort the table
+            Array.from(tbody.querySelectorAll('tr'))
+                .sort(comparer(index, asc))
+                .forEach((tr) => tbody.appendChild(tr))
+            })
+        })
+        })
+    </script>
+    {% endblock %}

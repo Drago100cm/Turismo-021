@@ -11,19 +11,80 @@ from turism.models import *
 from django.contrib import messages
 
 # Create your views here.
+def site_config(request):
+    # Obtener la configuración del sitio
+    site_config = SiteConfiguration.objects.first()
+
+    # Si el formulario se envía
+    if request.method == 'POST':
+        form = SiteConfigurationForm(request.POST, request.FILES, instance=site_config)
+        if form.is_valid():
+            form.save()
+            return redirect('turism:site_configuration')  # Redirige para evitar reenvío del formulario
+
+    else:
+        form = SiteConfigurationForm(instance=site_config)
+
+    return render(request, 'turism/config/config.html', {
+        'site_config': site_config,
+        'form': form
+    })
 
 
-class desView(TemplateView):
-    template_name = "tourism/destinos.html"  # nombre de tu template
 class detView(TemplateView):
     template_name = "tourism/detalles.html"  # nombre de tu template
 
 class expoView(TemplateView):
     template_name = "tourism/experiencias.html"  # nombre de tu template
 
-class paqueView(TemplateView):
-    template_name = "tourism/paquetes.html"  # nombre de tu template
+class desView(ListView):
+    template_name = "tourism/destinos.html"  # nombre de tu template
 
+    def get(self, request):
+        
+        destination = destino.objects.filter(active=True)
+
+        data = {
+            'destination': destination
+        }
+
+        permisos = request.user.get_all_permissions()
+
+        return render(request, self.template_name, data)
+class gastro_list(ListView):
+    template_name = "tourism/gastronomia.html"
+
+    def get(self, request):
+        Gastro = gastronomia.objects.all()
+
+        data = {
+            'package': Gastro,
+        }
+
+        permisos = request.user.get_all_permissions()
+
+        return render(request, self.template_name, data)
+class paqueView(ListView):
+    template_name = "tourism/paquetes.html"
+
+    def get(self, request):
+        package = paquete.objects.all()
+
+        # Contar cuántos tienen disponible=True y disponible=False
+        disponibles = package.filter(disponible=True).count()
+        no_disponibles = package.filter(disponible=False).count()
+
+        data = {
+            'package': package,
+            'disponibles': disponibles,
+            'no_disponibles': no_disponibles,
+        }
+
+        permisos = request.user.get_all_permissions()
+
+        return render(request, self.template_name, data)
+    
+    
 class HomeView(TemplateView):
     template_name = "tourism/tourism.html"  # nombre de tu template
     
@@ -153,10 +214,10 @@ class UserListView(LoginRequiredMixin,ListView):
 
         permisos = request.user.get_all_permissions()
 
-        #if "turism.view_customuser" in permisos:
-        return render(request, self.template_name, data)
-        #else:
-            #return redirect("turism:user_list")
+        if "turism.view_customuser" in permisos:
+            return render(request, self.template_name, data)
+        else:
+            return redirect("turism:home")
             
             
 #--------------------Crear usuario -------------------
@@ -184,9 +245,15 @@ class UserUpdateView(LoginRequiredMixin,UpdateView):
     form_class = CustomUserUpdateForm
     template_name = "users/update.html"
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["current_user"] = self.request.user   # 👈 se lo pasamos al form
+        return kwargs
+    
     def form_valid(self, form):
         promesa = self.get_object()
         promesa.save()
+        messages.success(self.request, "✅ Usuario actualizado correctamente!")
         return super().form_valid(form)
 
     def get_success_url(self):
@@ -195,6 +262,7 @@ class UserUpdateView(LoginRequiredMixin,UpdateView):
 def delete_user(request, pk):
     user = get_object_or_404(CustomUser, id=pk)
     user.delete()
+    messages.success(request, "✅ Usuario eliminado correctamente!")
     return redirect('turism:user_list')  # ruta a la lista de clientes
 
 #-----------------perfil usuario----------------------
@@ -203,9 +271,47 @@ class ProfileView(LoginRequiredMixin, DetailView):
     template_name = "accounts/profile/profile.html"
     context_object_name = "profile"
 
-    def get_queryset(self):
-        # Solo permitir ver tu propio perfil
-        return CustomUser.objects.filter(pk=self.request.user.pk)
+    def get_object(self, queryset=None):
+        # Siempre devuelve el usuario autenticado
+        return self.request.user
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        user = self.request.user
+
+        # Reservas del usuario
+        reservas = (
+            user.reservas
+                .select_related("paquete")
+                .prefetch_related("paquete__productos__destino")
+                .order_by("-fecha_reserva")
+        )
+
+        reservas_activas = reservas.filter(estado="confirmada")
+
+        # Destinos visitados (por reservas confirmadas)
+        destinos_visitados = (
+            destino.objects.filter(
+                productos__paquetes__reservas__cliente=user,
+                productos__paquetes__reservas__estado="confirmada",
+            )
+            .distinct()
+        )
+
+        # Puntos de fidelidad simple (ejemplo: 100 puntos por reserva confirmada)
+        puntos_fidelidad = reservas_activas.count() * 100
+
+        context.update({
+            "reservas": reservas,
+            "reservas_activas": reservas_activas,
+            "reservas_activas_count": reservas_activas.count(),
+            "destinos_visitados": destinos_visitados,
+            "destinos_visitados_count": destinos_visitados.count(),
+            "puntos_fidelidad": puntos_fidelidad,
+            # Próximos viajes: reservas pendientes o confirmadas (máx 4)
+            "proximas_reservas": reservas.filter(estado__in=["pendiente", "confirmada"])[:4],
+        })
+        return context
 #---------------------Fin Usuario----------------------
 #----------------------Proyecto----------------------
 class ProyectListView(LoginRequiredMixin,ListView):
@@ -284,8 +390,24 @@ class DestinoListView(LoginRequiredMixin,ListView):
             return render(request, self.template_name, data)
         else:
             return redirect("turism:project")
+class DestinoKanbanView(LoginRequiredMixin,ListView):
+    template_name = "turism/destination/kanban.html"
 
-#----------------------creacion de proyecto----------------------
+    def get(self, request):
+        
+        destination = destino.objects.all()
+
+        data = {
+            'destination': destination
+        }
+
+        permisos = request.user.get_all_permissions()
+
+        if "turism.view_project" in permisos:
+            return render(request, self.template_name, data)
+        else:
+            return redirect("turism:project")
+
 class DestinoCreateView(LoginRequiredMixin, CreateView):
     model = destino
     form_class = destinoform
@@ -296,10 +418,10 @@ class DestinoCreateView(LoginRequiredMixin, CreateView):
         form = self.get_form()
         if form.is_valid():
             destino = form.save()
-            messages.success(request, "✅ Proyecto creado correctamente!")
+            messages.success(request, "✅ Destino creado correctamente!")
             return redirect(self.success_url)
         else:
-            messages.error(request, "❌ Error al crear el proyecto. Verifica los datos.")
+            messages.error(request, "❌ Error al crear el Destino. Verifica los datos.")
             print(form.errors)
         return redirect("turism:destinations")
 
@@ -311,6 +433,7 @@ class DestinoUpdateView(LoginRequiredMixin,UpdateView):
     def form_valid(self, form):
         promesa = self.get_object()
         promesa.save()
+        messages.success(self.request, "✅ Destino actualizado correctamente!")
         return super().form_valid(form)
 
     def get_success_url(self):
@@ -319,6 +442,7 @@ class DestinoUpdateView(LoginRequiredMixin,UpdateView):
 def delete_destino(request, pk):
     des = get_object_or_404(destino, id=pk)
     des.delete()
+    messages.success(request, "✅ Destino eliminado correctamente!")
     return redirect('turism:destinations')
 
 
@@ -352,10 +476,10 @@ class ProductoCreateView(LoginRequiredMixin, CreateView):
         form = self.get_form()
         if form.is_valid():
             destino = form.save()
-            messages.success(request, "✅ Proyecto creado correctamente!")
+            messages.success(request, "✅ Producto creado correctamente!")
             return redirect(self.success_url)
         else:
-            messages.error(request, "❌ Error al crear el proyecto. Verifica los datos.")
+            messages.error(request, "❌ Error al crear el producto. Verifica los datos.")
             print(form.errors)
         return redirect("turism:destinations")
 
@@ -367,6 +491,7 @@ class ProductoUpdateView(LoginRequiredMixin,UpdateView):
     def form_valid(self, form):
         promesa = self.get_object()
         promesa.save()
+        messages.success(self.request, "✅ Producto actualizado correctamente!")
         return super().form_valid(form)
 
     def get_success_url(self):
@@ -375,6 +500,7 @@ class ProductoUpdateView(LoginRequiredMixin,UpdateView):
 def delete_producto(request, pk):
     pro = get_object_or_404(producto, id=pk)
     pro.delete()
+    messages.success(request, "✅ Producto eliminado correctamente!")
     return redirect('turism:products')
 #----------------------paquete----------------------
 class PaqueteListView(LoginRequiredMixin,ListView):
@@ -427,10 +553,10 @@ class PaqueteCreateView(LoginRequiredMixin, CreateView):
         form = self.get_form()
         if form.is_valid():
             destino = form.save()
-            messages.success(request, "✅ Proyecto creado correctamente!")
+            messages.success(request, "✅ Paquete creado correctamente!")
             return redirect(self.success_url)
         else:
-            messages.error(request, "❌ Error al crear el proyecto. Verifica los datos.")
+            messages.error(request, "❌ Error al crear. Verifica los datos.")
             print(form.errors)
         return redirect("turism:packages")
 
@@ -442,6 +568,7 @@ class PaqueteUpdateView(LoginRequiredMixin,UpdateView):
     def form_valid(self, form):
         promesa = self.get_object()
         promesa.save()
+        messages.success(self.request, "✅ Paquete actualizado correctamente!")
         return super().form_valid(form)
 
     def get_success_url(self):
@@ -453,7 +580,7 @@ def delete_paquete(request, pk):
     obj.delete()
     messages.success(request, f"Paquete «{nombre}» eliminado correctamente.")
     return redirect('turism:packages')
-#----------------------proveedor----------------------
+#----------------------Reservacion----------------------
 class ReservaListView(LoginRequiredMixin,ListView):
     template_name = "turism/reservation/list.html"
 
@@ -482,10 +609,10 @@ class ReservaCreateView(LoginRequiredMixin, CreateView):
         form = self.get_form()
         if form.is_valid():
             destino = form.save()
-            messages.success(request, "✅ Proyecto creado correctamente!")
+            messages.success(request, "✅ Reservación creado correctamente!")
             return redirect(self.success_url)
         else:
-            messages.error(request, "❌ Error al crear el proyecto. Verifica los datos.")
+            messages.error(request, "❌ Error al crear. Verifica los datos.")
             print(form.errors)
         return redirect("turism:reservations")
 
@@ -497,6 +624,7 @@ class ReservaUpdateView(LoginRequiredMixin,UpdateView):
     def form_valid(self, form):
         promesa = self.get_object()
         promesa.save()
+        messages.success(self.request, "✅ Reserva actualizada correctamente!")
         return super().form_valid(form)
 
     def get_success_url(self):
@@ -505,6 +633,7 @@ class ReservaUpdateView(LoginRequiredMixin,UpdateView):
 def delete_reserva(request, pk):
     pro = get_object_or_404(reserva, id=pk)
     pro.delete()
+    messages.success(request, "✅ Reserva eliminada correctamente!")
     return redirect('turism:reservations')
 
 
@@ -533,5 +662,77 @@ class ReservaKanbanCreateView(LoginRequiredMixin, CreateView):
             print(form.errors)
             self.object = None  # <--- clave para evitar el error
             return redirect('turism:reservations')
+
+
+#----------------------Gastronomia----------------------
+class GastroListView(LoginRequiredMixin,ListView):
+    template_name = "turism/gastro/list.html"
+    def get(self, request):
+        reser = gastronomia.objects.all()
+        data = {
+            'reser': reser
+        }
+        permisos = request.user.get_all_permissions()
+
+        if "turism.view_project" in permisos:
+            return render(request, self.template_name, data)
+        else:
+            return redirect("turism:gastronomies")
+class GastroKanbanView(LoginRequiredMixin,ListView):
+    template_name = "turism/gastro/list.html"
+    def get(self, request):
+        reser = gastronomia.objects.all()
+        data = {
+            'reser': reser
+        }
+        permisos = request.user.get_all_permissions()
+
+        if "turism.view_project" in permisos:
+            return render(request, self.template_name, data)
+        else:
+            return redirect("turism:gastronomies")
+
+
+
+class GastroCreateView(LoginRequiredMixin, CreateView):
+    model = gastronomia
+    form_class = gastronomiaform
+    template_name = "turism/gastro/create.html"
+    success_url = reverse_lazy("turism:gastronomies")
+
+    def post(self, request, *args, **kwargs):
+        form = self.get_form()
+        if form.is_valid():
+            destino = form.save()
+            messages.success(request, "✅ Creado correctamente!")
+            return redirect(self.success_url)
+        else:
+            messages.error(request, "❌ Error al crear. Verifica los datos.")
+            print(form.errors)
+        return redirect("turism:gastronomies")
+
+
+
+class GastroUpdateView(LoginRequiredMixin,UpdateView):
+    model = gastronomia
+    form_class = gastronomiaform
+    template_name =  "turism/gastro/update.html"
+
+    def form_valid(self, form):
+        promesa = self.get_object()
+        promesa.save()
+        messages.success(self.request, "✅ Actualizada correctamente!")
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        return reverse('turism:gastronomies')
+
+
+
+def delete_gastro(request, pk):
+    pro = get_object_or_404(gastronomia, id=pk)
+    pro.delete()
+    messages.success(request, "✅ Eliminada correctamente!")
+    return redirect('turism:gastronomies')
 
 

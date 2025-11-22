@@ -1,0 +1,195 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+
+{% block title %}
+  Destinos
+{% endblock %}
+
+{% block content %}
+  <div class="main-content">
+    <div class="page-content">
+      <div class="container-fluid">
+        {% block pagetitle %}
+
+        {% endblock %}
+
+        <!-- Mensajes -->
+        {% if messages %}
+          {% for m in messages %}
+            <script>
+              Swal.fire({
+                position: 'center',
+                icon: '{{ m.level_tag }}' == 'error' ? 'error' : 'success',
+                title: '{{ m }}',
+                showConfirmButton: false,
+                timer: 2500
+              })
+            </script>
+          {% endfor %}
+        {% endif %}
+        <div class="container-fluid py-4">
+          <!-- Header -->
+          <header class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+            <div>
+              <h1 class="h3 mb-1">Destinos turísticos</h1>
+              <p class="text-muted mb-0">Lista de destinos registrados en el sistema.</p>
+            </div>
+
+            {# Botón para crear destino (ajusta la URL si la tuya es otra) #}
+            <!-- Botón Agregar arriba -->
+            <div class="d-flex justify-content-end gap-2 mb-3">
+              <!-- Botón agregar (arriba, alineado a la derecha) -->
+              {% if perms.turism.add_paquete %}
+                <button type="button" class="btn btn-outline-secondary btn-sm d-flex align-items-center" onclick="editModal('{% url 'turism:destination_create' %}')">
+                  <i class="ri-add-line me-1 align-bottom"></i>
+                  <span>Agregar destino</span>
+                </button>
+              {% endif %}
+              <div>
+                <!-- Botón agregar (arriba, alineado a la derecha) -->
+                <a type="button" class="btn btn-outline-primary btn-sm d-flex align-items-center" href="{% url 'turism:destinations_kanban' %}">
+                  <i class="ri-add-line me-1 align-bottom"></i>
+                  <span>Vista Kanban</span>
+                </a>
+              </div>
+            </div>
+          </header>
+
+          {% if destination %}
+            <!-- Grid de destinos -->
+            <section class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+              {% for d in destination %}
+                <article class="col">
+                  <div class="card h-100 shadow-sm border-0">
+                    {# Imagen del destino #}
+                    {% if d.imagen %}
+                      <img src="{{ d.imagen.url }}" alt="{{ d.nombre }} - {{ d.pais }}" class="card-img-top" style="width: 100%; height: 300px;"/>
+                    {% else %}
+                      <img src="https://via.placeholder.com/600x400?text=Destino" alt="Destino sin imagen" class="card-img-top" />
+                    {% endif %}
+
+                    <div class="card-body d-flex flex-column">
+                      <!-- Header de la card: país + 3 puntos -->
+                      <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge bg-primary bg-opacity-10 text-primary"><i class="ri-map-pin-line me-1 align-bottom"></i>{{ d.pais }}</span>
+
+                        <div class="dropdown">
+                          <button class="btn btn-light btn-sm border-0 rounded-circle p-1" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="ri-more-2-fill fs-5 text-muted"></i></button>
+
+                          <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                              <a class="dropdown-item" href="#"><i class="ri-eye-line me-2 align-middle"></i>Ver destino</a>
+                            </li>
+                            <li>
+                              <a class="dropdown-item" onclick="editModal('{% url 'turism:destination_edit' d.id%}')"><i class="ri-pencil-line me-2 align-middle"></i>Editar</a>
+                            </li>
+                            <li>
+                              <hr class="dropdown-divider" />
+                            </li>
+                            <li>
+                              <button class="dropdown-item text-danger" type="button" onclick="deleteE('{{ d.id }}')"><i class="ri-delete-bin-line me-2 align-middle"></i>Eliminar</button>
+                            </li>
+                          </ul>
+                        </div>
+                      </div>
+
+                      {# Nombre del destino #}
+                      <h2 class="h5 mb-2">{{ d.nombre }}</h2>
+
+                      {# Descripción / contenido corto #}
+                      {% if d.descripcion %}
+                        <p class="text-muted small mb-3">{{ d.descripcion|truncatechars:100 }}</p>
+                      {% elif d.content %}
+                        <p class="text-muted small mb-3">{{ d.content.html|safe|striptags|truncatechars:100 }}</p>
+                      {% endif %}
+
+                      <!-- Footer de la card -->
+                      <div class="mt-auto d-flex justify-content-between align-items-center">
+                        <span class="text-muted small"><i class="ri-earth-line me-1 align-bottom"></i>{{ d.pais }}</span>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              {% endfor %}
+            </section>
+          {% else %}
+            <div class="alert alert-info mb-0">No hay destinos registrados todavía.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal dinámico -->
+  <div class="modal fade fadeInUp" id="ModalOptions" data-bs-backdrop="static"></div>
+{% endblock %}
+{% block extra_js %}
+  <script type="text/javascript">
+    function creationModal(url) {
+      $('#ModalOptions').load(url, function () {
+        $(this).modal('show')
+      })
+    }
+    function editModal(url) {
+      $('#ModalOptions').load(url, function () {
+        $(this).modal('show')
+      })
+    }
+    
+    function deleteE(id) {
+      console.log('id recibidooooo es:', id)
+      const swalWithBootstrapButtons = Swal.mixin({
+        customClass: {
+          confirmButton: 'btn btn-success',
+          cancelButton: 'btn btn-danger m-3'
+        },
+        buttonsStyling: false
+      })
+    
+      Swal.fire({
+        html: '<div class="mt-3"><lord-icon src="https://cdn.lordicon.com/wpyrrmcq.json" trigger="loop" delay="700" colors="primary:#c71f16" style="width:100px;height:100px"></lord-icon><div class="mt-4 pt-2 fs-15 mx-5"><h4>¿Está seguro?</h4><p class="text-muted mx-4 mb-0">¡Este cambio no se puede deshacer!</p></div></div>',
+        showCancelButton: true,
+        confirmButtonText: 'Confirmar',
+        cancelButtonText: 'Cancelar',
+        reverseButtons: true
+      }).then((result) => {
+        if (result.isConfirmed) {
+          window.location.href = "{% url 'turism:destination_delete' 0 %}".replace('0', id)
+        }
+      })
+    }
+  </script>
+
+  <script>
+    // Funcionalidad de ordenamiento para la tabla
+    document.addEventListener('DOMContentLoaded', function () {
+      const getCellValue = (tr, idx) => tr.children[idx].innerText || tr.children[idx].textContent
+    
+      const comparer = (idx, asc) => (a, b) => ((v1, v2) => (v1 !== '' && v2 !== '' && !isNaN(v1) && !isNaN(v2) ? v1 - v2 : v1.toString().localeCompare(v2)))(getCellValue(asc ? a : b, idx), getCellValue(asc ? b : a, idx))
+    
+      document.querySelectorAll('th[data-sort]').forEach((th) => {
+        th.addEventListener('click', function () {
+          const table = this.closest('table')
+          const tbody = table.querySelector('tbody')
+          const index = Array.from(this.parentNode.children).indexOf(this)
+          const asc = this.getAttribute('data-sort-direction') === 'asc'
+    
+          // Reset all sort directions
+          table.querySelectorAll('th[data-sort]').forEach((header) => {
+            header.removeAttribute('data-sort-direction')
+            header.querySelector('i').className = 'fas fa-sort'
+          })
+    
+          // Set current sort direction
+          this.setAttribute('data-sort-direction', asc ? 'desc' : 'asc')
+          this.querySelector('i').className = asc ? 'fas fa-sort-down' : 'fas fa-sort-up'
+    
+          // Sort the table
+          Array.from(tbody.querySelectorAll('tr'))
+            .sort(comparer(index, asc))
+            .forEach((tr) => tbody.appendChild(tr))
+        })
+      })
+    })
+  </script>
+{% endblock %}

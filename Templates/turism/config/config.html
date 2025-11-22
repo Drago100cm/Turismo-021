@@ -1,0 +1,307 @@
+{% extends 'partials/base.html' %}
+{% load static %}
+
+{% block title %}
+  Configuración del Sitio
+{% endblock %}
+
+{% block content %}
+  <div class="main-content">
+    <div class="page-content">
+      <div class="container-fluid">
+        {% block pagetitle %}
+          <div class="row mb-4">
+            <div class="col-12">
+              <div class="d-flex justify-content-between align-items-center">
+                <h1 class="mb-0">Configuración</h1>
+                <div>
+                  <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#configModal">
+                    <i class="fas fa-edit me-1"></i> Editar Configuración
+                  </button>
+                </div>
+              </div>
+              <p class="text-muted mt-2">Administra la identidad visual de tu sitio web</p>
+            </div>
+          </div>
+        {% endblock %}
+
+        <!-- Vista previa de la configuración actual -->
+        <div class="row">
+          <div class="col-12">
+            <div class="card shadow-sm mb-4">
+              <div class="card-header bg-white py-3">
+                <h5 class="card-title mb-0">
+                  <i class="fas fa-eye me-2"></i>Vista Previa Actual
+                </h5>
+              </div>
+              <div class="card-body">
+
+                <!-- Información del sitio -->
+                <div class="row">
+                  
+                  <div class="container-fluid">
+                    <div class="card mb-3">
+                      <div class="card-body">
+                        <h6 class="card-title text-primary">
+                          <i class="fas fa-images me-2"></i>Elementos Visuales
+                        </h6>
+                        <div class="row text-center">
+                          <div class="col-4">
+                            <div class="border rounded p-2 mb-2">
+                              {% if site_config.logo %}
+                                <img src="{{ site_config.logo.url }}" alt="Logo" class="img-fluid" style="max-height: 200px;">
+                              {% else %}
+                                <div class="text-muted">
+                                  <i class="fas fa-image fa-lg"></i>
+                                </div>
+                              {% endif %}
+                            </div>
+                            <small class="text-muted">Logo</small>
+                          </div>
+                          <div class="col-4">
+                            <div class="border rounded p-2 mb-2 bg-dark">
+                              {% if site_config.logo_dark %}
+                                <img src="{{ site_config.logo_dark.url }}" alt="Logo Dark" class="img-fluid" style="max-height: 200px;">
+                              {% else %}
+                                <div class="text-light">
+                                  <i class="fas fa-image fa-lg"></i>
+                                </div>
+                              {% endif %}
+                            </div>
+                            <small class="text-muted">Logo Dark</small>
+                          </div>
+                          <div class="col-4">
+                            <div class="border rounded p-2 mb-2">
+                              {% if site_config.favicon %}
+                                <img src="{{ site_config.favicon.url }}" alt="Favicon" class="img-fluid" style="max-height: 200px;">
+                              {% else %}
+                                <div class="text-muted">
+                                  <i class="fas fa-flag fa-lg"></i>
+                                </div>
+                              {% endif %}
+                            </div>
+                            <small class="text-muted">Favicon</small>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Configuración -->
+  <div class="modal fade" id="configModal" tabindex="-1" aria-labelledby="configModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="configModalLabel">
+            <i class="fas fa-cog me-2"></i>Editar Configuración
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form method="POST" enctype="multipart/form-data" id="siteConfigForm">
+          {% csrf_token %}
+          <div class="modal-body">
+            <ul class="nav nav-pills mb-4" id="configTabs" role="tablist">
+              <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="logos-tab" data-bs-toggle="pill" data-bs-target="#logos" type="button" role="tab">
+                  <i class="fas fa-images me-1"></i>Logos
+                </button>
+              </li>
+
+            </ul>
+
+            <div class="tab-content" id="configTabsContent">
+              <!-- Pestaña de Información -->
+
+              <!-- Pestaña de Logos -->
+              <div class="tab-pane fade show active" id="logos" role="tabpanel">
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="mb-4">
+                      <label for="{{ form.logo.id_for_label }}" class="form-label">Logo Principal</label>
+                      {{ form.logo }}
+                      <div class="form-text">
+                        PNG o JPG, recomendado 200x50px mínimo
+                      </div>
+                      <div class="mt-2">
+                        <img id="logoPreview" src="{% if site_config.logo %}{{ site_config.logo.url }}{% endif %}" 
+                             class="img-fluid border rounded" style="max-height: 100px; display: {% if site_config.logo %}block{% else %}none{% endif %};">
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div class="col-md-6">
+                    <div class="mb-4">
+                      <label for="{{ form.logo_dark.id_for_label }}" class="form-label">Logo Dark</label>
+                      {{ form.logo_dark }}
+                      <div class="form-text">
+                        Versión para modo oscuro, mismo formato
+                      </div>
+                      <div class="mt-2">
+                        <img id="logoDarkPreview" src="{% if site_config.logo_dark %}{{ site_config.logo_dark.url }}{% endif %}" 
+                             class="img-fluid border rounded bg-dark" style="max-height: 100px; display: {% if site_config.logo_dark %}block{% else %}none{% endif %};">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="mb-3">
+                      <label for="{{ form.favicon.id_for_label }}" class="form-label">Favicon</label>
+                      {{ form.favicon }}
+                      <div class="form-text">
+                        ICO o PNG, 32x32px o 16x16px
+                      </div>
+                      <div class="mt-2">
+                        <img id="faviconPreview" src="{% if site_config.favicon %}{{ site_config.favicon.url }}{% endif %}" 
+                             class="img-fluid border rounded" style="max-height: 32px; display: {% if site_config.favicon %}block{% else %}none{% endif %};">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary">
+              <i class="fas fa-save me-1"></i> Guardar Cambios
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Vista previa de imágenes al seleccionar archivos
+    const logoInput = document.getElementById('{{ form.logo.id_for_label }}');
+    const logoPreview = document.getElementById('logoPreview');
+    const dynamicLogoPreview = document.getElementById('dynamicLogoPreview');
+    
+    const logoDarkInput = document.getElementById('{{ form.logo_dark.id_for_label }}');
+    const logoDarkPreview = document.getElementById('logoDarkPreview');
+    
+    const faviconInput = document.getElementById('{{ form.favicon.id_for_label }}');
+    const faviconPreview = document.getElementById('faviconPreview');
+    const dynamicFaviconPreview = document.getElementById('dynamicFaviconPreview');
+    
+    // Función para mostrar vista previa de imagen
+    function previewImage(input, previewElement) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          previewElement.src = e.target.result;
+          previewElement.style.display = 'block';
+        }
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+    
+    // Event listeners para vista previa de imágenes
+    if (logoInput) {
+      logoInput.addEventListener('change', function() {
+        previewImage(this, logoPreview);
+        previewImage(this, dynamicLogoPreview);
+      });
+    }
+    
+    if (logoDarkInput) {
+      logoDarkInput.addEventListener('change', function() {
+        previewImage(this, logoDarkPreview);
+      });
+    }
+    
+    if (faviconInput) {
+      faviconInput.addEventListener('change', function() {
+        previewImage(this, faviconPreview);
+        previewImage(this, dynamicFaviconPreview);
+      });
+    }
+    
+    // Actualización en tiempo real de los campos de texto
+    const siteNameInput = document.getElementById('{{ form.site_name.id_for_label }}');
+    const siteDescriptionInput = document.getElementById('{{ form.site_description.id_for_label }}');
+    const contactEmailInput = document.getElementById('{{ form.contact_email.id_for_label }}');
+    
+    const dynamicSiteName = document.getElementById('dynamicSiteName');
+    const dynamicSiteName2 = document.getElementById('dynamicSiteName2');
+    const dynamicSiteDescription = document.getElementById('dynamicSiteDescription');
+    const dynamicContactEmail = document.getElementById('dynamicContactEmail');
+    
+    if (siteNameInput) {
+      siteNameInput.addEventListener('input', function() {
+        dynamicSiteName.textContent = this.value || 'Nombre del Sitio';
+        dynamicSiteName2.textContent = this.value || 'Nombre del Sitio';
+      });
+    }
+    
+    if (siteDescriptionInput) {
+      siteDescriptionInput.addEventListener('input', function() {
+        dynamicSiteDescription.textContent = this.value || 'Descripción del sitio aparecerá aquí.';
+      });
+    }
+    
+    if (contactEmailInput) {
+      contactEmailInput.addEventListener('input', function() {
+        dynamicContactEmail.textContent = this.value || 'email@ejemplo.com';
+      });
+    }
+    
+    // Navegación entre pestañas - guardar estado
+    const configTabs = document.getElementById('configTabs');
+    if (configTabs) {
+      configTabs.addEventListener('click', function(e) {
+        if (e.target.tagName === 'BUTTON') {
+          const activeTab = e.target.getAttribute('data-bs-target');
+          sessionStorage.setItem('activeConfigTab', activeTab);
+        }
+      });
+    }
+    
+    // Restaurar pestaña activa al abrir el modal
+    const configModal = document.getElementById('configModal');
+    if (configModal) {
+      configModal.addEventListener('show.bs.modal', function() {
+        const activeTab = sessionStorage.getItem('activeConfigTab') || '#info';
+        const tabTrigger = document.querySelector(`[data-bs-target="${activeTab}"]`);
+        if (tabTrigger) {
+          new bootstrap.Tab(tabTrigger).show();
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .form-label {
+    font-weight: 500;
+  }
+  
+  .nav-pills .nav-link {
+    border-radius: 0.375rem;
+  }
+  
+  .preview-container {
+    background-color: #f8f9fa;
+  }
+  
+  .preview-header {
+    border: 1px solid #dee2e6;
+  }
+</style>
+{% endblock %}

@@ -6,6 +6,7 @@ app_name = "turism"  # 👈 esto es obligatorio si vas a usar namespace
 
 
 urlpatterns = [
+    path('site_configuration/', views.site_config, name='site_configuration'),
     path('', HomeView.as_view(), name='home'),
     path('destinos/', desView.as_view(), name='destinos'),
     path('experiencias/', expoView.as_view(), name='experiencias'),
@@ -16,6 +17,7 @@ urlpatterns = [
     #---------------------Trabajo de clase----------------------
     #------------------Destino turístico----------------------
     path("destinations/", DestinoListView.as_view(), name="destinations"),
+    path("destinations_kanban/", DestinoKanbanView.as_view(), name="destinations_kanban"),
     path("destination_create", DestinoCreateView.as_view(), name="destination_create"),
     path("destination_edit/<int:pk>", DestinoUpdateView.as_view(), name="destination_edit"),
     path("destination_delete/<int:pk>", views.delete_destino, name="destination_delete"),
@@ -38,6 +40,12 @@ urlpatterns = [
     path("reservation_edit/<int:pk>", ReservaUpdateView.as_view(), name="reservation_edit"),
     path("reservation_delete/<int:pk>", views.delete_reserva, name="reservation_delete"),
     
+    #------------------Gastronomía----------------------
+    path("gastronomies/", GastroListView.as_view(), name="gastronomies"),
+    path("gastronomies_kanban/", gastro_list.as_view(), name="gastronomies_kanban"),
+    path("gastronomy_create", GastroCreateView.as_view(), name="gastronomy_create"),
+    path("gastronomy_edit/<int:pk>", GastroUpdateView.as_view(), name="gastronomy_edit"),
+    path("gastronomy_delete/<int:pk>", views.delete_gastro, name="gastronomy_delete"),
     #---------------------Fin Trabajo de clase----------------------
     
     

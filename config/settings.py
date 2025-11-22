@@ -66,6 +66,8 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                # Context processor para exponer SiteConfiguration (logo, favicon...) globalmente
+                'turism.context_processors.site_configuration',
             ],
         },
     },

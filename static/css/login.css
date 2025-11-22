@@ -1,197 +1,66 @@
-        /* Estilos base */
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Poppins', sans-serif;
-        }
-        
-        body {
-            background: #c0c0aa;
-            background: -webkit-linear-gradient(to right, #1cefff, #c0c0aa);
-            background: linear-gradient(to right, #1cefff, #c0c0aa);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 20px;
-        }
-        
-        .overlay {
-            width: 100%;
-            max-width: 500px;
-            background: rgba(255, 255, 255, 0.9);
-            border-radius: 15px;
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
-            overflow: hidden;
-        }
-        
-        /* Contenedor del formulario */
-        .con {
-            padding: 30px;
-        }
-        
-        /* Encabezado */
-        .head-form {
-            text-align: center;
-            margin-bottom: 25px;
-        }
-        
-        .head-form h2 {
-            color: #333;
-            font-size: 28px;
-            font-weight: 600;
-            margin-bottom: 10px;
-        }
-        
-        .head-form p {
-            color: #666;
-            font-size: 16px;
-        }
-        
-        /* Campos de formulario */
-        .field-set {
-            position: relative;
-        }
-        
-        .input-item {
-            position: absolute;
-            left: 15px;
-            top: 15px;
-            color: #1cefff;
-            z-index: 2;
-            font-size: 18px;
-        }
-        
-        .form-input {
-            width: 100%;
-            padding: 15px 15px 15px 50px;
-            margin-bottom: 20px;
-            border: 2px solid #e6e6e6;
-            border-radius: 10px;
-            font-size: 16px;
-            transition: all 0.3s;
-        }
-        
-        .form-input:focus {
-            outline: none;
-            border-color: #1cefff;
-            box-shadow: 0 0 0 2px rgba(28, 239, 255, 0.2);
-        }
-        
-        /* Botón de mostrar contraseña */
-        .fa-eye {
-            position: absolute;
-            right: 15px;
-            top: 55px;
-            color: #888;
-            cursor: pointer;
-            transition: color 0.3s;
-        }
-        
-        .fa-eye:hover {
-            color: #1cefff;
-        }
-        
-        /* Botón de login */
-        .log-in {
-            width: 100%;
-            padding: 15px;
-            border: none;
-            border-radius: 10px;
-            background: #1cefff;
-            background: -webkit-linear-gradient(to right, #1cefff, #6dd5ed);
-            background: linear-gradient(to right, #1cefff, #6dd5ed);
-            color: white;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: transform 0.3s, box-shadow 0.3s;
-            margin-top: 10px;
-        }
-        
-        .log-in:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(28, 239, 255, 0.4);
-        }
-        
-        .log-in:active {
-            transform: translateY(0);
-        }
-        
-        /* Otros botones */
-        .other {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 25px;
-        }
-        
-        .btn {
-            padding: 12px 20px;
-            border: none;
-            border-radius: 8px;
-            font-size: 14px;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-        
-        .frgt-pass {
-            background: transparent;
-            color: #666;
-            border: 1px solid #ddd;
-        }
-        
-        .frgt-pass:hover {
-            background: #f9f9f9;
-        }
-        
-        .sign-up {
-            background: #333;
-            color: white;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        .sign-up:hover {
-            background: #555;
-        }
-        
-        /* Mensajes de error */
-        .error-message {
-            color: #ff3860;
-            font-size: 14px;
-            margin-top: -15px;
-            margin-bottom: 15px;
-            display: none;
-        }
-        
-        /* Recordarme */
-        .remember-me {
-            display: flex;
-            align-items: center;
-            margin-bottom: 20px;
-            color: #666;
-            font-size: 14px;
-        }
-        
-        .remember-me input {
-            margin-right: 8px;
-        }
-        
-        /* Responsive */
-        @media (max-width: 576px) {
-            .other {
-                flex-direction: column;
-                gap: 10px;
-            }
-            
-            .btn {
-                width: 100%;
-                text-align: center;
-            }
-            
-            .con {
-                padding: 20px;
-            }
-        }
+/* Fondo general: mar + cielo */
+.login-body {
+  background: linear-gradient(135deg, #00b4db, #0083b0);
+}
+
+/* Tarjeta tipo burbuja */
+.login-bubble {
+  width: 100%;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.98);
+}
+
+/* Icono superior redondo (burbuja) */
+.bubble-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 999px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline: auto;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+  color: #0f766e; /* teal turístico */
+}
+
+/* Contenedor de input tipo burbuja */
+.bubble-input {
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 1px solid #cfe4f5;
+}
+
+/* Efecto focus general en el input-group */
+.bubble-input:focus-within {
+  border-color: #38bdf8; /* azul turquesa */
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+}
+
+/* Quitar sombras internas extra de Bootstrap */
+.bubble-input .form-control:focus {
+  box-shadow: none;
+}
+
+/* Botón principal tipo burbuja: atardecer playero */
+.bubble-button {
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff7e5f, #feb47b);
+  border: none;
+  color: #fff;
+  font-weight: 600;
+  padding: 0.75rem 1rem;
+  box-shadow: 0 8px 18px rgba(255, 126, 95, 0.4);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.bubble-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(255, 126, 95, 0.6);
+  color: #fff;
+}
+
+.bubble-button:active {
+  transform: translateY(0);
+  box-shadow: 0 6px 16px rgba(255, 126, 95, 0.4);
+}

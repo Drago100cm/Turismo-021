@@ -2,6 +2,7 @@ from django.db import models
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin, Group, Permission
 from django_quill.fields import QuillField
 from config import settings
+from .storage_backends import StaticStorage
 
 PAGO_CHOICES = (
     ("tranferencia", "transferencia"),
@@ -41,10 +42,16 @@ class CustomUserManager(BaseUserManager):
             first_name=first_name,
             last_name=last_name,
             password=password,
-            is_active=True,  # 👈 Muy importante
             **extra_fields
         )
-
+        
+class SiteConfiguration(models.Model):
+    logo = models.ImageField(upload_to='logo/', blank=True, null=True, storage=StaticStorage())
+    logo_dark = models.ImageField(upload_to='logo_dark/', blank=True, null=True, storage=StaticStorage())
+    favicon = models.ImageField(upload_to='favicon/', blank=True, null=True, storage=StaticStorage())
+    
+    def __str__(self):
+        return "Configuración del sitio"
 
 class CustomUser(AbstractBaseUser, PermissionsMixin):
     email = models.EmailField(unique=True)  # login field
@@ -58,8 +65,8 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     created_at = models.DateTimeField(auto_now_add=True)
     birthdate = models.DateField(null=True, blank=True)
     address = models.CharField(max_length=255, null=True, blank=True)
-    cover = models.ImageField(upload_to='user/profile/', null=True, blank=True)
-    avatar = models.ImageField(upload_to='user/avatar/', null=True, blank=True)
+    cover = models.ImageField(upload_to='turism/user/profile/', null=True, blank=True)
+    avatar = models.ImageField(upload_to='turism/user/avatar/', null=True, blank=True)
     # Evitar conflictos con auth.User
     groups = models.ManyToManyField(Group,related_name="customuser_set",blank=True,help_text="The groups this user belongs to.",verbose_name="groups",)
     user_permissions = models.ManyToManyField(Permission,related_name="customuser_set",blank=True,help_text="Specific permissions for this user.",verbose_name="user permissions",)
@@ -67,7 +74,7 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     objects = CustomUserManager()
 
     USERNAME_FIELD = "email"  # login con email
-    REQUIRED_FIELDS = ["first_name", "last_name"]
+    REQUIRED_FIELDS = ["username","first_name", "last_name"]
 
     def __str__(self):
         return self.email
@@ -114,8 +121,9 @@ class project(models.Model):
 class destino(models.Model):
     nombre = models.CharField(max_length=100)
     pais = models.CharField(max_length=100)
+    active = models.BooleanField(default=True)
     descripcion = models.TextField(blank=True, null=True)
-    imagen = models.ImageField(upload_to="destinos/", blank=True, null=True)
+    imagen = models.ImageField(upload_to="turism/destinos", blank=True, null=True)
     content = QuillField(blank=True, null=True)  # Campo enriquecido con Quill
     def __str__(self):
         return f"{self.nombre} - {self.pais}"
@@ -182,3 +190,12 @@ class interaccion(models.Model):
 
     def __str__(self):
         return f"{self.get_tipo_display()} - {self.fecha.strftime('%Y-%m-%d')}"
+    
+class gastronomia(models.Model):
+    nombre = models.CharField(max_length=100)
+    pais_origen = models.CharField(max_length=100,null=True, blank=True)
+    descripcion = models.TextField(blank=True, null=True)
+    imagen= models.ImageField(upload_to="turism/gastronomia", blank=True, null=True)
+
+    def __str__(self):
+        return f"{self.nombre} - {self.pais_origen}"

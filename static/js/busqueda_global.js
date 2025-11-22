@@ -1,16 +1,23 @@
 // static/js/busqueda_global.js
+
 class BusquedaGlobal {
     constructor(options = {}) {
         this.defaultOptions = {
             selector: '.tabla-busqueda-global',
             inputSelector: '.input-busqueda-global',
-            loadingText: 'Buscando...',
             noResultsText: 'No se encontraron resultados',
-            searchDelay: 300
+            searchDelay: 300,
+            highlightResults: true,
+            highlightClass: 'resultado-destacado',
+            excludeColumns: [],
+            caseSensitive: false,
+            searchInHeaders: false,
+            minSearchLength: 0
         };
-        
+
         this.options = { ...this.defaultOptions, ...options };
         this.timeout = null;
+        this.currentSearch = '';
         this.init();
     }
 
@@ -19,158 +26,333 @@ class BusquedaGlobal {
     }
 
     bindEvents() {
-        // Buscar en todas las tablas con la clase especificada
-        document.addEventListener('input', (e) => {
+        document.addEventListener('input', this.debounce((e) => {
             if (e.target.matches(this.options.inputSelector)) {
                 this.handleSearch(e.target);
             }
-        });
+        }, this.options.searchDelay));
 
-        // También buscar al presionar Enter
         document.addEventListener('keypress', (e) => {
             if (e.key === 'Enter' && e.target.matches(this.options.inputSelector)) {
+                e.preventDefault();
                 this.handleSearch(e.target);
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && e.target.matches(this.options.inputSelector)) {
+                this.limpiarBusqueda(e.target);
+                e.target.blur();
             }
         });
     }
 
-    handleSearch(input) {
-        clearTimeout(this.timeout);
-        
-        this.timeout = setTimeout(() => {
-            const searchTerm = input.value.toLowerCase().trim();
-            const tabla = this.findTable(input);
-            
-            if (!tabla) return;
+    debounce(func, wait) {
+        return (...args) => {
+            clearTimeout(this.timeout);
+            this.timeout = setTimeout(() => func.apply(this, args), wait);
+        };
+    }
 
-            this.buscarEnTabla(tabla, searchTerm);
-        }, this.options.searchDelay);
+    handleSearch(input) {
+        const searchTerm = (input.value || '').trim();
+        this.currentSearch = searchTerm;
+        
+        if (searchTerm.length < this.options.minSearchLength && searchTerm.length > 0) {
+            return;
+        }
+
+        const tabla = this.findTable(input);
+        if (!tabla) {
+            return;
+        }
+
+        this.buscarEnTabla(tabla, searchTerm);
     }
 
     findTable(input) {
-        // Buscar la tabla más cercana con la clase de búsqueda global
-        return input.closest(this.options.selector) || 
-               document.querySelector(this.options.selector);
+        const strategies = [
+            () => {
+                const tablaId = input.getAttribute('data-tabla');
+                return tablaId ? document.getElementById(tablaId) : null;
+            },
+            () => {
+                const container = input.closest(this.options.selector);
+                return container ? container.querySelector('table') : null;
+            },
+            () => input.closest('table'),
+            () => document.querySelector(this.options.selector)
+        ];
+
+        for (const strategy of strategies) {
+            const tabla = strategy();
+            if (tabla) return tabla;
+        }
+
+        return null;
     }
 
     buscarEnTabla(tabla, searchTerm) {
-        const filas = tabla.querySelectorAll('tbody tr');
+        const tbody = tabla.querySelector('tbody');
+        if (!tbody) return;
+
+        const term = this.options.caseSensitive ? searchTerm : searchTerm.toLowerCase();
+        const filas = Array.from(tbody.querySelectorAll('tr:not(.fila-sin-resultados)'));
+
+        this.limpiarResultadosAnteriores(tbody);
+        
+        if (this.options.highlightResults) {
+            this.removerDestacados(tabla);
+        }
+
+        if (!searchTerm) {
+            this.mostrarTodasFilas(filas);
+            return;
+        }
+
+        this.procesarBusqueda(filas, term, tabla);
+    }
+
+    limpiarResultadosAnteriores(tbody) {
+        const filasMensaje = tbody.querySelectorAll('.fila-sin-resultados');
+        filasMensaje.forEach(fila => fila.remove());
+    }
+
+    removerDestacados(tabla) {
+        const destacados = tabla.querySelectorAll(`.${this.options.highlightClass}`);
+        destacados.forEach(elemento => {
+            elemento.classList.remove(this.options.highlightClass);
+            if (elemento.hasAttribute('data-original-html')) {
+                elemento.innerHTML = elemento.getAttribute('data-original-html');
+                elemento.removeAttribute('data-original-html');
+            }
+        });
+    }
+
+    mostrarTodasFilas(filas) {
+        filas.forEach(fila => {
+            fila.style.display = '';
+        });
+    }
+
+    procesarBusqueda(filas, term, tabla) {
+        let resultadosEncontrados = 0;
+
+        filas.forEach(fila => {
+            const celdas = this.obtenerCeldasBusqueda(fila);
+            let encontrado = false;
+
+            for (const celda of celdas) {
+                if (this.buscarEnCelda(celda, term)) {
+                    encontrado = true;
+                    if (this.options.highlightResults && term) {
+                        this.destacarResultado(celda, term);
+                    }
+                }
+            }
+
+            if (encontrado) {
+                fila.style.display = '';
+                resultadosEncontrados++;
+            } else {
+                fila.style.display = 'none';
+            }
+        });
+
+        if (term && resultadosEncontrados === 0) {
+            this.insertarFilaSinResultados(tabla);
+        }
+    }
+
+    obtenerCeldasBusqueda(fila) {
+        const celdas = Array.from(fila.querySelectorAll('td'));
+        
+        return celdas.filter((celda, index) => {
+            if (this.options.excludeColumns.includes(index)) {
+                return false;
+            }
+            
+            if (this.options.excludeColumns.some(className => 
+                typeof className === 'string' && celda.classList.contains(className))) {
+                return false;
+            }
+
+            return true;
+        });
+    }
+
+    buscarEnCelda(celda, term) {
+        if (!term) return true;
+        
+        let texto = celda.textContent;
+        if (!this.options.caseSensitive) {
+            texto = texto.toLowerCase();
+        }
+        
+        return texto.includes(term);
+    }
+
+    destacarResultado(celda, term) {
+        // NO tocar celdas que tengan botones, enlaces, inputs, iconos, etc.
+        if (celda.querySelector('button, a, input, select, textarea, i, svg')) {
+            return;
+        }
+
+        const originalHTML = celda.innerHTML;
+        celda.setAttribute('data-original-html', originalHTML);
+        
+        const regex = new RegExp(this.escapeRegex(term), this.options.caseSensitive ? 'g' : 'gi');
+        const nuevoHTML = originalHTML.replace(regex, match => 
+            `<span class="${this.options.highlightClass}">${match}</span>`
+        );
+        
+        celda.innerHTML = nuevoHTML;
+    }
+
+    escapeRegex(string) {
+        return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    insertarFilaSinResultados(tabla) {
+        const tbody = tabla.querySelector('tbody');
+        if (!tbody) return;
+
+        const columnas = this.obtenerNumeroColumnas(tabla);
+
+        const filaMensaje = document.createElement('tr');
+        filaMensaje.className = 'fila-sin-resultados';
+
+        const celda = document.createElement('td');
+        celda.colSpan = columnas;
+        celda.textContent = this.options.noResultsText;
+
+        filaMensaje.appendChild(celda);
+        tbody.appendChild(filaMensaje);
+    }
+
+    obtenerNumeroColumnas(tabla) {
+        const filaThead = tabla.querySelector('thead tr');
+        if (filaThead) return filaThead.children.length;
+
+        const primeraFila = tabla.querySelector('tbody tr');
+        if (primeraFila) return primeraFila.children.length;
+
+        return 1;
+    }
+
+    buscarPorColumnas(tabla, searchTerm, columnIndices = []) {
+        if (!tabla) return;
+        
+        const tbody = tabla.querySelector('tbody');
+        if (!tbody) return;
+
+        const term = this.options.caseSensitive ? searchTerm : searchTerm.toLowerCase();
+        const filas = Array.from(tbody.querySelectorAll('tr:not(.fila-sin-resultados)'));
+
+        this.limpiarResultadosAnteriores(tbody);
+        if (this.options.highlightResults) {
+            this.removerDestacados(tabla);
+        }
+
         let resultadosEncontrados = 0;
 
         filas.forEach(fila => {
             const celdas = fila.querySelectorAll('td');
             let encontrado = false;
 
-            // Buscar en todas las celdas excepto la última (acciones)
-            for (let i = 0; i < celdas.length - 1; i++) {
-                const textoCelda = celdas[i].textContent.toLowerCase().trim();
-                if (textoCelda.includes(searchTerm)) {
+            if (!term) {
+                fila.style.display = '';
+                resultadosEncontrados++;
+                return;
+            }
+
+            const indices = columnIndices.length > 0 ? columnIndices : 
+                           Array.from({length: celdas.length}, (_, i) => i);
+
+            for (const index of indices) {
+                if (index < celdas.length && this.buscarEnCelda(celdas[index], term)) {
                     encontrado = true;
+                    if (this.options.highlightResults && term) {
+                        this.destacarResultado(celdas[index], term);
+                    }
                     break;
                 }
             }
 
-            if (encontrado || searchTerm === '') {
-                fila.style.display = '';
-                resultadosEncontrados++;
-            } else {
-                fila.style.display = 'none';
-            }
+            fila.style.display = encontrado ? '' : 'none';
+            if (encontrado) resultadosEncontrados++;
         });
 
-        this.mostrarResultados(tabla, resultadosEncontrados, searchTerm);
-    }
-
-    mostrarResultados(tabla, cantidad, searchTerm) {
-        let contador = tabla.querySelector('.contador-resultados');
-        
-        if (!contador) {
-            contador = document.createElement('div');
-            contador.className = 'contador-resultados alert alert-info mt-3';
-            tabla.parentNode.insertBefore(contador, tabla.nextSibling);
-        }
-
-        if (searchTerm === '') {
-            contador.style.display = 'none';
-        } else {
-            contador.style.display = 'block';
-            contador.innerHTML = `
-                <i class="fas fa-search me-2"></i>
-                Se encontraron <strong>${cantidad}</strong> resultado${cantidad !== 1 ? 's' : ''} 
-                para "<strong>${searchTerm}</strong>"
-                ${cantidad === 0 ? ` - <span class="text-muted">${this.options.noResultsText}</span>` : ''}
-            `;
-            
-            if (cantidad === 0) {
-                contador.className = 'contador-resultados alert alert-warning mt-3';
-            } else {
-                contador.className = 'contador-resultados alert alert-info mt-3';
-            }
+        if (term && resultadosEncontrados === 0) {
+            this.insertarFilaSinResultados(tabla);
         }
     }
 
-    // Método para búsqueda avanzada por columnas específicas
-    buscarPorColumnas(tabla, searchTerm, columnIndices = []) {
-        const filas = tabla.querySelectorAll('tbody tr');
-        let resultadosEncontrados = 0;
-
-        filas.forEach(fila => {
-            const celdas = fila.querySelectorAll('td');
-            let encontrado = false;
-
-            if (columnIndices.length === 0) {
-                // Buscar en todas las columnas
-                for (let i = 0; i < celdas.length - 1; i++) {
-                    if (this.buscarEnCelda(celdas[i], searchTerm)) {
-                        encontrado = true;
-                        break;
-                    }
-                }
-            } else {
-                // Buscar solo en columnas específicas
-                columnIndices.forEach(index => {
-                    if (index < celdas.length && this.buscarEnCelda(celdas[index], searchTerm)) {
-                        encontrado = true;
-                    }
-                });
-            }
-
-            if (encontrado || searchTerm === '') {
-                fila.style.display = '';
-                resultadosEncontrados++;
-            } else {
-                fila.style.display = 'none';
-            }
-        });
-
-        this.mostrarResultados(tabla, resultadosEncontrados, searchTerm);
-    }
-
-    buscarEnCelda(celda, searchTerm) {
-        return celda.textContent.toLowerCase().trim().includes(searchTerm);
-    }
-
-    // Limpiar búsqueda
     limpiarBusqueda(input) {
+        if (!input) return;
+        
         input.value = '';
+        this.currentSearch = '';
         const tabla = this.findTable(input);
+        
         if (tabla) {
             this.buscarEnTabla(tabla, '');
+            input.focus();
+        }
+    }
+
+    recargarBusqueda(input) {
+        if (input && this.currentSearch) {
+            this.handleSearch(input);
         }
     }
 }
 
-// Inicialización automática cuando el DOM está listo
+// Inicialización automática
 document.addEventListener('DOMContentLoaded', function() {
-    window.busquedaGlobal = new BusquedaGlobal();
+    // Config general
+    window.busquedaGlobal = new BusquedaGlobal({
+        highlightResults: true   // puedes poner false si no quieres resaltado en ningún lado
+    });
+    
+    // Config por tabla usando data-attributes (opcional)
+    document.querySelectorAll('[data-busqueda-global]').forEach(tabla => {
+        const options = {
+            selector: `#${tabla.id}`,
+            inputSelector: tabla.getAttribute('data-input-selector') || '.input-busqueda-global',
+            noResultsText: tabla.getAttribute('data-no-results') || 'No se encontraron resultados',
+            searchDelay: parseInt(tabla.getAttribute('data-delay')) || 300,
+            highlightResults: true
+        };
+        
+        new BusquedaGlobal(options);
+    });
 });
 
-// Función helper para inicializar búsqueda en una tabla específica
+// Helpers
 function inicializarBusquedaTabla(tablaId, options = {}) {
     const tabla = document.getElementById(tablaId);
     if (tabla) {
         tabla.classList.add('tabla-busqueda-global');
-        return new BusquedaGlobal(options);
+        return new BusquedaGlobal({ ...options, selector: `#${tablaId}` });
     }
     return null;
+}
+
+function crearInputBusqueda(tablaId, placeholder = 'Buscar...') {
+    const tabla = document.getElementById(tablaId);
+    if (!tabla) return null;
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'form-control input-busqueda-global';
+    input.placeholder = placeholder;
+    input.setAttribute('data-tabla', tablaId);
+
+    tabla.parentElement.insertBefore(input, tabla);
+    return input;
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { BusquedaGlobal, inicializarBusquedaTabla, crearInputBusqueda };
 }

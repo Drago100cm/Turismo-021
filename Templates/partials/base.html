@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}Mi Sitio Django{% endblock %}</title>
-
+<link rel="icon" href="{{ SITE_FAVICON_URL|default:'/static/images/default-favicon.ico' }}" />
   <!-- Bootstrap 5 CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
 
@@ -13,13 +13,75 @@
   <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet" />
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" />
 
-  <!-- bootstrap-select CSS (compatible con Bootstrap 5: 1.14.x) -->
+  <!-- bootstrap-select CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.14.0-beta3/dist/css/bootstrap-select.min.css" rel="stylesheet" />
+
+  <style>
+    :root {
+      --sidebar-width: 250px;
+    }
+
+    body {
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .main-content {
+      transition: margin-left 0.3s ease, width 0.3s ease;
+      margin-top: 56px; /* altura navbar */
+    }
+
+    @media (min-width: 992px) {
+      body.sidebar-open .main-content {
+        margin-left: var(--sidebar-width);
+        width: calc(100% - var(--sidebar-width));
+      }
+    }
+
+    @media (max-width: 991.98px) {
+      .main-content {
+        margin-left: 0;
+        width: 90%;
+      }
+    }
+
+    /* Backdrop solo móvil */
+    .sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 1015;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    body.sidebar-open .sidebar-backdrop {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    @media (min-width: 992px) {
+      .sidebar-backdrop {
+        display: none;
+      }
+    }
+
+    /* Dark mode helper */
+    body.dark-mode {
+      background-color: #121212;
+      color: #e5e7eb;
+    }
+    body.dark-mode .card {
+      background-color: #1f2933;
+      color: #e5e7eb;
+    }
+  </style>
 
   {% block extra_css %}{% endblock extra_css %}
 </head>
 <body class="d-flex flex-column min-vh-100">
-  <!-- Backdrop para sidebar móvil -->
+
+  <!-- Backdrop sidebar -->
   <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 
   <!-- Navbar -->
@@ -27,41 +89,16 @@
 
   <!-- Sidebar -->
   {% include 'partials/sidebar.html' %}
+{% include 'django_quill/media.html' %}
 
   <!-- Contenido principal -->
   <main class="flex-grow-1 main-content">
-    <div class="container-fluid mt-5 pt-3">
+    <div class="container-fluid py-3">
       {% block content %}{% endblock %}
     </div>
   </main>
 
-  <style>
-    /* Ajustes para el contenido principal */
-    .main-content {
-      transition: all 0.3s ease;
-      margin-top: 56px; /* Altura aproximada del navbar de Bootstrap */
-    }
-
-    /* Cuando el sidebar está abierto */
-    .sidebar-open .main-content {
-      margin-left: 150px;
-      width: calc(100% - 150px);
-    }
-
-    /* Responsive */
-    @media (max-width: 991.98px) {
-      .sidebar-open .main-content {
-        margin-left: 0;
-        width: 100%;
-      }
-    }
-
-    /* Asegurar que el sidebar esté sobre el contenido pero bajo el navbar */
-    .sidebar-container { z-index: 1010; }
-    .navbar { z-index: 1020; }
-  </style>
-
-  <!-- SweetAlert2 (UNA sola vez) -->
+  <!-- SweetAlert2 -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
   <!-- jQuery y Bootstrap JS -->
@@ -72,54 +109,100 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap-select@1.14.0-beta3/dist/js/bootstrap-select.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/bootstrap-select@1.14.0-beta3/dist/js/i18n/defaults-es_ES.min.js"></script>
 
-  <!-- Lógica de layout (sidebar) -->
+  <!-- Lógica sidebar + dark mode -->
   <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      const sidebarToggle   = document.getElementById('sidebarToggle');
-      const sidebarContainer= document.getElementById('sidebarContainer');
-      const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+    document.addEventListener('DOMContentLoaded', function () {
+      const sidebarToggle    = document.getElementById('sidebarToggle');
+      const sidebarContainer = document.getElementById('sidebarContainer');
+      const sidebarBackdrop  = document.getElementById('sidebarBackdrop');
+      const darkModeToggle   = document.getElementById('darkModeToggle');
+      const navbar           = document.getElementById('mainNavbar');
+
+      // ----- SIDEBAR -----
+      function setSidebar(open) {
+        if (!sidebarContainer) return;
+        if (open) {
+          document.body.classList.add('sidebar-open');
+        } else {
+          document.body.classList.remove('sidebar-open');
+        }
+      }
 
       function toggleSidebar() {
-        document.body.classList.toggle('sidebar-open');
-        if (sidebarContainer) sidebarContainer.classList.toggle('active');
-        if (sidebarBackdrop)  sidebarBackdrop.classList.toggle('active');
-
-        // Cambiar ícono
+        const open = !document.body.classList.contains('sidebar-open');
+        setSidebar(open);
         if (sidebarToggle) {
           const icon = sidebarToggle.querySelector('i');
           if (icon) {
-            if (document.body.classList.contains('sidebar-open')) {
-              icon.classList.replace('fa-bars', 'fa-times');
-            } else {
-              icon.classList.replace('fa-times', 'fa-bars');
-            }
+            icon.classList.toggle('fa-bars', !open);
+            icon.classList.toggle('fa-times', open);
           }
         }
       }
 
-      if (sidebarToggle)  sidebarToggle.addEventListener('click', toggleSidebar);
+      // estado inicial según ancho
+      if (window.innerWidth >= 992) {
+        setSidebar(true);
+      } else {
+        setSidebar(false);
+      }
+
+      if (sidebarToggle)   sidebarToggle.addEventListener('click', toggleSidebar);
       if (sidebarBackdrop) sidebarBackdrop.addEventListener('click', toggleSidebar);
 
-      // Cerrar sidebar con ESC
-      document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape' && document.body.classList.contains('sidebar-open')) {
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && document.body.classList.contains('sidebar-open') && window.innerWidth < 992) {
           toggleSidebar();
         }
       });
 
-      // (Opcional) comportamiento al redimensionar
-      window.addEventListener('resize', function() {
-        if (window.innerWidth > 991.98 && document.body.classList.contains('sidebar-open')) {
-          // Mantener abierto en desktop
-        } else if (window.innerWidth <= 991.98 && document.body.classList.contains('sidebar-open')) {
-          // Podrías cerrar automáticamente aquí si quieres:
-          // toggleSidebar();
+      window.addEventListener('resize', function () {
+        if (window.innerWidth >= 992) {
+          setSidebar(true);
+        } else {
+          setSidebar(false);
         }
       });
+
+      // ----- DARK MODE -----
+      function applyDarkMode(isDark) {
+        if (isDark) {
+          document.body.classList.add('dark-mode', 'bg-dark', 'text-light');
+          if (navbar) {
+            navbar.classList.remove('navbar-light', 'bg-light');
+            navbar.classList.add('navbar-dark', 'bg-dark');
+          }
+        } else {
+          document.body.classList.remove('dark-mode', 'bg-dark', 'text-light');
+          if (navbar) {
+            navbar.classList.remove('navbar-dark', 'bg-dark');
+            navbar.classList.add('navbar-light', 'bg-light');
+          }
+        }
+      }
+
+      // Estado inicial
+      const storedTheme = localStorage.getItem('theme');
+      if (storedTheme === 'dark') {
+        applyDarkMode(true);
+      } else if (storedTheme === 'light') {
+        applyDarkMode(false);
+      } else {
+        // Por defecto: modo claro
+        applyDarkMode(false);
+      }
+
+      if (darkModeToggle) {
+        darkModeToggle.addEventListener('click', function () {
+          const isDark = !document.body.classList.contains('dark-mode');
+          applyDarkMode(isDark);
+          localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+      }
     });
   </script>
 
-  <!-- Bloque global para mostrar mensajes de Django con SweetAlert -->
+  <!-- Mensajes de Django con SweetAlert -->
   {% if messages %}
   <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -138,7 +221,8 @@
     });
   </script>
   {% endif %}
-  <!-- Scripts estáticos propios -->
+
+  <!-- Scripts propios -->
   <script src="{% static 'js/busqueda_global.js' %}"></script>
   <script src="{% static 'js/forms.js' %}"></script>
 

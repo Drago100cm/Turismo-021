@@ -1,169 +1,401 @@
-<!doctype html>
-<html lang="es">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>ExploraMundo - Paquetes</title>
-  <style>
-:root {
-  --verde: #1fa67a;
-  --azul: #0b76ff;
-  --gris: #6b7280;
-  --radio: 10px;
-  font-family: "Inter", sans-serif;
-}
+{% extends "partials/home1.html" %}
+{% load static %}
 
-body {
-  margin: 0;
-  background: #f7f9fb;
-  padding: 10px 15px;
-  color: #0f172a;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
+{% block title %}Paquetes{% endblock title %}
 
-header {
-  text-align: center;
-  margin-bottom: 25px;
-}
+{% block content %}
+<div class="main-content">
+  <div class="page-content">
+    <div class="container-fluid">
 
-header h1 {
-  font-size: 22px;
-  margin-bottom: 5px;
-}
+      {% block pagetitle %}{% endblock pagetitle %}
 
-header p {
-  color: var(--gris);
-  font-size: 14px;
-  margin: 0;
-}
+      <!-- Mensajes -->
+      {% if messages %}
+        {% for m in messages %}
+          <div class="alert alert-{{ m.tags }} alert-dismissible fade show" role="alert">
+            {{ m }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
 
-.paquetes {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 16px;
-  width: 100%;
-  max-width: 950px;
-}
-
-.paquete {
-  background: white;
-  border-radius: var(--radio);
-  overflow: hidden;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.paquete:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
-}
-
-.paquete img {
-  width: 100%;
-  height: 140px;
-  object-fit: cover;
-}
-
-.contenido {
-  padding: 14px 16px 18px;
-}
-
-h3 {
-  margin: 0 0 4px;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-p {
-  color: var(--gris);
-  font-size: 13px;
-  margin: 0 0 8px;
-  line-height: 1.4;
-}
-
-ul {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 8px 0 10px;
-}
-
-li {
-  background: rgba(31, 166, 122, 0.1);
-  color: var(--verde);
-  padding: 3px 8px;
-  border-radius: 6px;
-  font-size: 12px;
-}
-
-.precio {
-  color: var(--azul);
-  font-weight: 700;
-  font-size: 15px;
-  display: block;
-  margin-bottom: 10px;
-}
-
-.boton {
-  display: inline-block;
-  background: linear-gradient(90deg, var(--azul), var(--verde));
-  color: white;
-  padding: 6px 12px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  text-decoration: none;
-  transition: 0.3s ease;
-}
-
-.boton:hover {
-  opacity: 0.85;
-}
-
-  </style>
-</head>
-<body>
-      {% include 'partials/home1.html' %}
-
-  <header class="pt-5">
-    <h1>Paquetes Recomendados</h1>
-    <p>Encuentra las mejores combinaciones de vuelos, hospedaje y actividades.</p>
-  </header>
-
-  <section class="paquetes">
-    <div class="paquete">
-      <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=1200" alt="Paquete playa">
-      <div class="info">
-        <h3>Escapada Playa 4 días</h3>
-        <p>Vuelo + hotel 4* + actividades incluidas.</p>
-        <ul>
-          <li>Vuelo incluido</li>
-          <li>Traslados</li>
-          <li>Desayuno</li>
-        </ul>
-        <span class="price">$680 / persona</span>
-        <a href="{% url 'turism:detalles'%}">Reservar</a>
+      <!-- Encabezado -->
+      <div class="row align-items-center mb-4">
+        <div class="col">
+          <h4 class="mb-0">Paquetes Turísticos</h4>
+          <p class="text-muted mb-0">Gestiona todos tus paquetes desde aquí</p>
+        </div>
+        <div class="col-auto">
+          {% if perms.turism.add_paquete %}
+          <button type="button" class="btn btn-primary" onclick="creationModal('{% url 'turism:package_create' %}')">
+            <i class="ri-add-line me-1 align-bottom"></i> Agregar paquete
+          </button>
+          {% endif%}
+        </div>
       </div>
-    </div>
 
-    <div class="paquete">
-      <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?q=80&w=1200" alt="Paquete montaña">
-      <div class="info">
-        <h3>Aventura de montaña 6 días</h3>
-        <p>Guía experto + equipo incluido.</p>
-        <ul>
-          <li>Guía profesional</li>
-          <li>Equipo</li>
-          <li>Comidas</li>
-        </ul>
-        <span class="price">$995 / persona</span>
-        <a href="{% url 'turism:detalles'%}">Reservar</a>
+        <!-- Filtros y búsqueda -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+
+            </div>
+            <div class="col-md-6">
+                <div class="d-flex gap-2 justify-content-md-end">
+
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                        <i class="ri-search-line"></i>
+                        </span>
+                        <input type="text" class="form-control border-start-0" id="searchInput" 
+                            placeholder="Buscar paquetes...">
+                        <button class="btn btn-outline-secondary" type="button" id="clearSearch">
+                        <i class="ri-close-line"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="d-flex gap-2 justify-content-md-end">
+
+                    <select class="form-select form-select-sm" id="statusFilter" style="max-width: 200px;">
+                    <option value="">Todos los estados</option>
+                    <option value="available">Disponibles</option>
+                    <option value="unavailable">No disponibles</option>
+                    </select>
+                    <select class="form-select form-select-sm" id="sortSelect" style="max-width: 200px;">
+                    <option value="">Ordenar por</option>
+                    <option value="name">Nombre (A-Z)</option>
+                    <option value="price_asc">Precio (Menor a Mayor)</option>
+                    <option value="price_desc">Precio (Mayor a Menor)</option>
+                    <option value="duration">Duración (Días)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+      <!-- Estadísticas rápidas -->
+
+      <!-- Paquetes -->
+       
+        <div class="row g-4" id="packagesContainer">
+            {% for p in package %}
+            {% if p.disponible or request.user.is_staff or request.user.is_superuser %}
+            <div class="col-xl-4 col-md-6 package-item" 
+                data-name="{{ p.nombre|lower }}" 
+                data-price="{{ p.precio_total }}"
+                data-duration="{{ p.duracion_dias }}"
+                data-status="{% if p.disponible %}available{% else %}unavailable{% endif %}">
+            <div class="card shadow-sm border-0 h-100">
+                <!-- Header de la tarjeta -->
+                <div class="card-header bg-transparent border-bottom-0 position-relative pt-3">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <!-- Estado -->
+                        {% if p.disponible %}
+                        <span class="badge bg-success">Disponible</span>
+                        {% else %}
+                        <span class="badge bg-secondary">No disponible</span>
+                        {% endif %}
+                        
+                        <!-- Duración -->
+                        <span class="badge bg-info">
+                        <i class="ri-calendar-line me-1"></i>{{ p.duracion_dias }} día{{ p.duracion_dias|pluralize }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Imagen del paquete -->
+                <div class="position-relative overflow-hidden" style="height: 200px;">
+                {% if p.image %}
+                    <img src="{{ p.image.url }}" class="card-img-top h-100 w-100" alt="{{ p.nombre }}" style="object-fit: cover;">
+                {% else %}
+                    <div class="d-flex align-items-center justify-content-center h-100 bg-light">
+                      <img src="{% static 'media/media/default.jpg' %}" alt="{% static 'media/media/default.png' %}" width="100%" height="100%" style="object-fit: cover;">
+                    </div>
+                {% endif %}
+
+                <!-- Precio superpuesto -->
+                <div class="position-absolute bottom-0 end-0 m-2">
+                    <span class="badge bg-dark bg-opacity-75 fs-6">${{ p.precio_total }}</span>
+                </div>
+
+                <!-- Tres puntitos SOBRE la imagen -->
+                 {% if request.user.is_staff %}
+                  <div class="dropdown position-absolute top-0 end-0 m-2 z-3 text-end">
+                      <button class="btn btn-sm btn-light bg-white bg-opacity-75 rounded-circle shadow"
+                              type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Más opciones"
+                              style="width:2.25rem;height:2.25rem;display:inline-flex;align-items:center;justify-content:center;">
+                      <i class="ri-more-2-fill"></i>
+                      </button>
+
+                      <ul class="dropdown-menu dropdown-menu-end">
+                      <li>
+                          <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#packageModal"
+                          onclick="editModal('{% url 'turism:package_edit' p.id|stringformat:'d' %}')">
+                          <i class="ri-edit-line text-primary me-2"></i> Editar paquete
+                          </a>
+                      </li>
+                      <li>
+                          <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#packageModal">
+                          <i class="ri-eye-line text-info me-2"></i> Ver detalles
+                          </a>
+                      </li>
+                      <li><hr class="dropdown-divider"></li>
+                      <li>
+                          <a class="dropdown-item text-danger" href="#" onclick="deleteE('{{ p.id }}', '{{ p.nombre }}')">
+                          <i class="ri-delete-bin-line me-2"></i> Eliminar paquete
+                          </a>
+                      </li>
+                      </ul>
+                  </div>
+                  {% endif  %}
+                </div>
+
+
+                <!-- Contenido de la tarjeta -->
+                <div class="card-body d-flex flex-column">
+                <h5 class="card-title text-truncate">{{ p.nombre }}</h5>
+                
+                <p class="card-text text-muted small flex-grow-1">
+                    {{ p.descripcion|truncatewords:15|default:"Paquete turístico completo." }}
+                </p>
+
+                <!-- Productos incluidos -->
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1">Productos incluidos:</small>
+                    <div class="d-flex flex-wrap gap-1">
+                    {% for prod in p.productos.all|slice:":3" %}
+                        <span class="badge bg-light text-dark border">{{ prod.nombre }}</span>
+                    {% endfor %}
+                    {% if p.productos.all.count > 3 %}
+                        <span class="badge bg-light text-muted border">+{{ p.productos.all.count|add:"-3" }} más</span>
+                    {% endif %}
+                    {% if not p.productos.all %}
+                        <span class="badge bg-warning bg-opacity-10 text-warning border">Sin productos</span>
+                    {% endif %}
+                    </div>
+                </div>
+
+                <!-- Botón de acción -->
+                <div class="mt-auto">
+                    {% if p.disponible %}
+                    <button class="btn btn-primary w-100" onclick="creationModal('{% url 'turism:reserva_user' p.id %}')">
+                        <i class="ri-shopping-cart-line me-1"></i> Reservar
+                    </button>
+                    {% else %}
+                    <button class="btn btn-outline-secondary w-100" disabled>
+                        <i class="ri-close-circle-line me-1"></i> No disponible
+                    </button>
+                    {% endif %}
+                </div>
+                </div>
+            </div>
+            </div>
+            {%endif%}
+            {% empty %}
+            <!-- Estado vacío -->
+            <div class="col-12">
+            <div class="text-center py-5">
+                <div class="mb-4">
+                <i class="ri-box-3-line text-muted" style="font-size: 4rem;"></i>
+                </div>
+                <h5 class="text-muted mb-3">No hay paquetes registrados</h5>
+                </button>
+            </div>
+            </div>
+            {% endfor %}
+        </div>
+
+      <!-- Mensaje de no resultados -->
+      <div class="row d-none" id="noResults">
+        <div class="col-12">
+          <div class="text-center py-5">
+            <div class="mb-4">
+              <i class="ri-search-line text-muted" style="font-size: 4rem;"></i>
+            </div>
+            <h5 class="text-muted mb-3">No se encontraron resultados</h5>
+            <p class="text-muted">Intenta con otros términos de búsqueda o ajusta los filtros</p>
+            <button class="btn btn-outline-secondary" onclick="clearFilters()">
+              <i class="ri-refresh-line me-1"></i> Limpiar filtros
+            </button>
+          </div>
+        </div>
       </div>
+
+      <!-- Paginación -->
+      {% if package.has_other_pages %}
+      <div class="row mt-4">
+        <div class="col">
+          <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+              {% if package.has_previous %}
+                <li class="page-item">
+                  <a class="page-link" href="?page={{ package.previous_page_number }}" aria-label="Previous">
+                    <i class="ri-arrow-left-line"></i>
+                  </a>
+                </li>
+              {% else %}
+                <li class="page-item disabled">
+                  <span class="page-link"><i class="ri-arrow-left-line"></i></span>
+                </li>
+              {% endif %}
+              
+              {% for i in package.paginator.page_range %}
+                {% if package.number == i %}
+                  <li class="page-item active"><span class="page-link">{{ i }}</span></li>
+                {% else %}
+                  <li class="page-item"><a class="page-link" href="?page={{ i }}">{{ i }}</a></li>
+                {% endif %}
+              {% endfor %}
+              
+              {% if package.has_next %}
+                <li class="page-item">
+                  <a class="page-link" href="?page={{ package.next_page_number }}" aria-label="Next">
+                    <i class="ri-arrow-right-line"></i>
+                  </a>
+                </li>
+              {% else %}
+                <li class="page-item disabled">
+                  <span class="page-link"><i class="ri-arrow-right-line"></i></span>
+                </li>
+              {% endif %}
+            </ul>
+          </nav>
+        </div>
+      </div>
+      {% endif %}
     </div>
-  </section>
-</body>
-</html>
+  </div>
+</div>
+
+<!-- Modal dinámico -->
+<div class="modal fade fadeInUp" id="ModalOptions" data-bs-backdrop="static"></div>
+{% endblock content %}
+{% block extra_js %}
+<script type="text/javascript">
+  function creationModal(url){
+      $('#ModalOptions').load(url, function() {
+          $(this).modal('show');
+          $(this).find('.selectpicker').selectpicker(); // 💡 aquí también
+      });
+  }
+            function editModal(url){
+                $('#ModalOptions').load(url, function() {
+                        $(this).modal('show');
+               });
+            }
+            
+        function deleteE(id) {
+            console.log("id recibidooooo es:",id);
+            const swalWithBootstrapButtons = Swal.mixin({
+                customClass: {
+                    confirmButton: 'btn btn-success',
+                    cancelButton: 'btn btn-danger m-3'
+                },
+                buttonsStyling: false
+            });
+
+            Swal.fire({
+                html: '<div class="mt-3"><lord-icon src="https://cdn.lordicon.com/wpyrrmcq.json" trigger="loop" delay="700" colors="primary:#c71f16" style="width:100px;height:100px"></lord-icon><div class="mt-4 pt-2 fs-15 mx-5"><h4>¿Está seguro?</h4><p class="text-muted mx-4 mb-0">¡Este cambio no se puede deshacer!</p></div></div>',
+                showCancelButton: true,
+                confirmButtonText: 'Confirmar',
+                cancelButtonText: 'Cancelar',
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = "{% url 'turism:package_delete' 0 %}".replace('0', id);
+
+                }
+            })
+        };
+         
+
+</script>
+
+<script>
+    
+  // Filtrado y búsqueda
+  document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const statusFilter = document.getElementById('statusFilter');
+    const sortSelect = document.getElementById('sortSelect');
+    const clearSearch = document.getElementById('clearSearch');
+    const packagesContainer = document.getElementById('packagesContainer');
+    const noResults = document.getElementById('noResults');
+
+    function filterPackages() {
+      const searchTerm = searchInput.value.toLowerCase();
+      const statusValue = statusFilter.value;
+      let visibleCount = 0;
+
+      document.querySelectorAll('.package-item').forEach(item => {
+        const name = item.dataset.name;
+        const status = item.dataset.status;
+        let matchesSearch = name.includes(searchTerm);
+        let matchesStatus = !statusValue || status === statusValue;
+
+        if (matchesSearch && matchesStatus) {
+          item.style.display = 'block';
+          visibleCount++;
+        } else {
+          item.style.display = 'none';
+        }
+      });
+
+      // Mostrar/ocultar mensaje de no resultados
+      if (visibleCount === 0 && (searchTerm || statusValue)) {
+        noResults.classList.remove('d-none');
+        packagesContainer.classList.add('d-none');
+      } else {
+        noResults.classList.add('d-none');
+        packagesContainer.classList.remove('d-none');
+      }
+    }
+
+    function sortPackages() {
+      const sortValue = sortSelect.value;
+      const container = document.getElementById('packagesContainer');
+      const items = Array.from(container.getElementsByClassName('package-item'));
+
+      items.sort((a, b) => {
+        const aName = a.dataset.name;
+        const bName = b.dataset.name;
+        const aPrice = parseFloat(a.dataset.price) || 0;
+        const bPrice = parseFloat(b.dataset.price) || 0;
+        const aDuration = parseInt(a.dataset.duration) || 0;
+        const bDuration = parseInt(b.dataset.duration) || 0;
+
+        switch(sortValue) {
+          case 'name':
+            return aName.localeCompare(bName);
+          case 'price_asc':
+            return aPrice - bPrice;
+          case 'price_desc':
+            return bPrice - aPrice;
+          case 'duration':
+            return aDuration - bDuration;
+          default:
+            return 0;
+        }
+      });
+
+      // Reordenar elementos
+      items.forEach(item => container.appendChild(item));
+    }
+
+    function clearFilters() {
+      searchInput.value = '';
+      statusFilter.value = '';
+      sortSelect.value = '';
+      filterPackages();
+    }
+
+    // Event listeners
+    searchInput.addEventListener('input', filterPackages);
+    statusFilter.addEventListener('change', filterPackages);
+    sortSelect.addEventListener('change', sortPackages);
+    clearSearch.addEventListener('click', clearFilters);
+
+    // Inicializar
+    filterPackages();
+  });
+</script>
+{% endblock extra_js %}

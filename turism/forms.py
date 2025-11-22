@@ -116,6 +116,7 @@ class CustomUserCreationForm(UserCreationForm):
 #--------------------Actualizar Usuario -------------------
 class CustomUserUpdateForm(forms.ModelForm):   # 👈 Cambié a ModelForm
     def __init__(self, *args, **kwargs):
+        user = kwargs.pop("current_user", None)
         super().__init__(*args, **kwargs)
 
         self.fields['email'].widget.attrs.update({
@@ -133,19 +134,55 @@ class CustomUserUpdateForm(forms.ModelForm):   # 👈 Cambié a ModelForm
         self.fields['phone'].widget.attrs.update({
             'class': 'form-control'
         })
+        self.fields['cover'].widget.attrs.update({
+            'class': 'form-control'
+        })
+        self.fields['avatar'].widget.attrs.update({
+            'class': 'form-control'
+        })
+        if "is_staff" in self.fields:
+            self.fields["is_staff"].widget.attrs.update({"class": "form-check-input"})
+
+        # Si no es superusuario, quítale is_staff e is_active del form
+        if user is not None and not user.is_superuser:
+            self.fields.pop("is_staff", None)
+            self.fields.pop("is_active", None)
         # Ojo: normalmente en un update no editas password aquí
         # si quieres mantener password1 y password2 deberías heredar de UserCreationForm
         # y definir fields = (...)
         
     class Meta:
         model = CustomUser
-        fields = ("email", "username", "first_name", "last_name", "phone", "is_staff", "is_active")
+        fields = ("email", "username", "first_name", "last_name", "phone", "is_staff", "is_active","cover","avatar")
         
 
 class CustomUserChangeForm(UserChangeForm):
     class Meta:
         model = CustomUser
         fields = ("email", "username", "first_name", "last_name", "phone", "is_staff", "is_active")
+
+
+class SiteConfigurationForm(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields['logo'].widget.attrs.update({
+            'class': 'form-control'
+        })
+        self.fields['logo_dark'].widget.attrs.update({
+            'class': 'form-control'
+        })
+        self.fields['favicon'].widget.attrs.update({
+            'class': 'form-control'
+        })
+
+    class Meta:
+        model = SiteConfiguration
+        fields = "__all__"
+
+
+
+
 
 #--------------------Formulario de proyecto -------------------
 class proyectform(forms.ModelForm):
@@ -219,6 +256,9 @@ class destinoform(forms.ModelForm):
         self.fields['imagen'].widget.attrs.update({
             'class': 'form-control'
         })
+        self.fields['active'].widget.attrs.update({
+            'class': 'form-check-input'
+        })
 
     class Meta:
         model = destino
@@ -255,10 +295,10 @@ class paqueteform(forms.ModelForm):
             'class': 'form-control'
         })
         self.fields['productos'].widget.attrs.update({
-            'class': 'form-control selectpicker',  # ✅ Corregido: selectpicker
+            'class': 'selectpicker',  # ✅ Corregido: selectpicker
             'data-live-search': 'true',
             'title': 'Selecciona productos',
-            'multiple': 'true',  # ✅ Importante para ManyToManyField
+            'multiple': 'true',
         })
         self.fields['descripcion'].widget.attrs.update({
             'class': 'form-control'
@@ -267,7 +307,7 @@ class paqueteform(forms.ModelForm):
             'class': 'form-control'
         })
         self.fields['disponible'].widget.attrs.update({
-            'class': 'form-control'
+            'class': 'form-check-input'
         })
         self.fields['duracion_dias'].widget.attrs.update({
             'class': 'form-control'
@@ -301,3 +341,22 @@ class reservaform(forms.ModelForm):
         model = reserva
         fields = "__all__"
 
+#-----------------gastronomia---------------------
+class gastronomiaform(forms.ModelForm):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields['nombre'].widget.attrs.update({
+            'class': 'form-control'
+        })
+
+        self.fields['descripcion'].widget.attrs.update({
+            'class': 'form-control'
+        })
+        self.fields['imagen'].widget.attrs.update({
+            'class': 'form-control'
+        })
+
+    class Meta:
+        model = gastronomia
+        fields = "__all__"

@@ -1,5 +1,4 @@
 {% load static %}
-
 <div class="modal-dialog modal-dialog-centered modal-lg">
   <div class="modal-content">
     <div class="modal-header bg-light p-3">
@@ -67,14 +66,10 @@
           </div>
 
           <!-- Disponible (opcional si lo usas en create) -->
-          {% if form.disponible %}
           <div class="col-md-12">
-            <div class="form-check form-switch">
-              {{ form.disponible }}
-              <label class="form-check-label ms-2" for="{{ form.disponible.id_for_label }}">Disponible</label>
-            </div>
+            <label>¿Activo?</label>
+            {{ form.disponible }}
           </div>
-          {% endif %}
 
         </div>
       </div>
@@ -86,4 +81,8 @@
     </form>
   </div>
 </div>
-
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    $('.selectpicker').selectpicker();
+  });
+</script>

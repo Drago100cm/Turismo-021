@@ -26,30 +26,50 @@
             </script>
             {% endfor %}
             {% endif %}
-            <div class="d-flex justify-content-end mb-4">
-                <button type="button" class="btn btn-sm btn-secondary"
-                    onclick="editModal('{% url 'turism:reservation_create' %}')">
-                    <i class="ri-add-line me-1 align-bottom"></i> Agregar Reserva
-                </button>
-            </div>
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="bg-light rounded-3 shadow-sm p-3">
 
-            <!-- Barra de búsqueda -->
-            <div class="d-flex justify-content-end mb-3">
-                <div class="input-group" style="max-width: 400px;">
-                    <span class="input-group-text">
-                        <i class="fas fa-search"></i>
-                    </span>
-                    <input type="text" 
-                        class="form-control input-busqueda-global" 
-                        placeholder="Buscar en esta tabla (cualquier campo)..."
-                        data-tabla="tabla-reservas">
-                    <button class="btn btn-outline-secondary" type="button" 
-                            onclick="busquedaGlobal.limpiarBusqueda(this.previousElementSibling)">
-                        <i class="fas fa-times"></i>
-                    </button>
+                        <!-- Botón Agregar arriba -->
+                        <div class="d-flex justify-content-end mb-3">
+                                        <!-- Botón agregar (arriba, alineado a la derecha) -->
+                            {% if perms.turism.add_paquete %}
+                                <button
+                                    type="button"
+                                    class="btn btn-outline-secondary btn-sm d-flex align-items-center"
+                                    onclick="editModal('{% url 'turism:reservation_create' %}')"
+                                >
+                                    <i class="ri-add-line me-1 align-bottom"></i>
+                                    <span>Agregar destino</span>
+                                </button>
+                            {% endif %}
+                        </div>
+
+                        <!-- Barra de búsqueda abajo -->
+                        <div class="d-flex justify-content-end">
+                            <div class="input-group input-group-sm" style="max-width: 380px;">
+                                <span class="input-group-text">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                                <input
+                                    type="text"
+                                    class="form-control input-busqueda-global"
+                                    placeholder="Buscar en esta tabla (cualquier campo)..."
+                                    data-tabla="tabla-destinos"
+                                >
+                                <button
+                                    class="btn btn-outline-secondary"
+                                    type="button"
+                                    onclick="busquedaGlobal.limpiarBusqueda(this.closest('.input-group').querySelector('input'))"
+                                >
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
                 </div>
             </div>
-
             <!-- Tabla de reservas -->
             <div class="table-container tabla-busqueda-global" id="tabla-reservas">
                 <table class="table table-nowrap">
@@ -95,7 +115,6 @@
 <div class="modal fade fadeInUp" id="ModalOptions" data-bs-backdrop="static"></div>
 {% endblock content %}
 {% block extra_js %}
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script type="text/javascript">
             function creationModal(url) {
                 $('#ModalOptions').load(url, function() {
