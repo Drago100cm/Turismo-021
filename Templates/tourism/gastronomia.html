@@ -2,157 +2,212 @@
 {% load static %}
 
 {% block title %}
-  Destinos
+Gastronomía
 {% endblock %}
 
 {% block content %}
-  <div class="main-content">
-    <div class="page-content">
-      <div class="container-fluid">
-        {% block pagetitle %}
 
-        {% endblock %}
+<style>
+  /* ====== ESTILO PREMIUM GASTRONOMÍA ====== */
+  .gastro-card {
+    border-radius: 18px;
+    overflow: hidden;
+    border: none;
+    transition: all 0.35s ease;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+    background: #fff;
+    position: relative;
+  }
 
-        <!-- Mensajes -->
-        {% if messages %}
-          {% for m in messages %}
-            <script>
-              Swal.fire({
-                position: 'center',
-                icon: '{{ m.level_tag }}' == 'error' ? 'error' : 'success',
-                title: '{{ m }}',
-                showConfirmButton: false,
-                timer: 2500
-              })
-            </script>
-          {% endfor %}
-        {% endif %}
-        <div class="container-fluid py-4">
-          <!-- Header -->
-          <header class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
-            <div>
-              <h1 class="h3 mb-1">Gastronomia</h1>
-              <p class="text-muted mb-0">Lista de destinos registrados en el sistema.</p>
-            </div>
-          </header>
+  .gastro-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0));
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 1;
+  }
 
-          {% if package %}
-            <!-- Grid de destinos -->
-            <section class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
-              {% for d in package %}
-                <article class="col">
-                  <div class="card h-100 shadow-sm border-0">
-                    {# Imagen del destino #}
-                    {% if d.imagen %}
-                      <img src="{{ d.imagen.url }}" alt="{{ d.nombre }} - {{ d.pais }}" class="card-img-top" style="width: 100%; height: 300px;"/>
-                    {% else %}
-                      <img src="https://via.placeholder.com/600x400?text=Destino" alt="Destino sin imagen" class="card-img-top" />
-                    {% endif %}
+  .gastro-card:hover::before {
+    opacity: 1;
+  }
 
-                    <div class="card-body d-flex flex-column">
-                      <!-- Header de la card: país + 3 puntos -->
-                      <div class="d-flex justify-content-between align-items-start mb-2">
-                        <span class="badge bg-primary bg-opacity-10 text-primary"><i class="ri-map-pin-line me-1 align-bottom"></i>{{ d.pais }}</span>
+  .gastro-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.25);
+  }
 
-                      </div>
+  .gastro-img {
+    height: 280px;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
 
-                      {# Nombre del destino #}
-                      <h2 class="h5 mb-2">{{ d.nombre }}</h2>
+  .gastro-card:hover .gastro-img {
+    transform: scale(1.08);
+  }
 
-                      {# Descripción / contenido corto #}
-                      {% if d.descripcion %}
-                        <p class="text-muted small mb-3">{{ d.descripcion|truncatechars:100 }}</p>
-                      {% elif d.content %}
-                        <p class="text-muted small mb-3">{{ d.content.html|safe|striptags|truncatechars:100 }}</p>
-                      {% endif %}
+  .gastro-badge {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 2;
+    background: rgba(255,255,255,0.95);
+    color: #0b76ff;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
 
-                      <!-- Footer de la card -->
-                      <div class="mt-auto d-flex justify-content-between align-items-center">
-                        <span class="text-muted small"><i class="ri-earth-line me-1 align-bottom"></i>{{ d.pais }}</span>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              {% endfor %}
-            </section>
-          {% else %}
-            <div class="alert alert-info mb-0">No hay destinos registrados todavía.</div>
-          {% endif %}
+  .gastro-body {
+    padding: 18px 20px 22px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .gastro-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #0f172a;
+  }
+
+  .gastro-desc {
+    font-size: 0.9rem;
+    color: #6b7280;
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  .gastro-footer {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    color: #64748b;
+  }
+
+  .gastro-footer i {
+    color: #0b76ff;
+  }
+
+  /* Header */
+  .page-header {
+    background: linear-gradient(135deg, #0b76ff, #1fa67a);
+    color: #fff;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+  }
+
+  .page-header h1 {
+    font-weight: 700;
+  }
+
+</style>
+
+<div class="main-content">
+  <div class="page-content">
+    <div class="container-fluid">
+
+      <!-- Mensajes -->
+      {% if messages %}
+        {% for m in messages %}
+          <script>
+            Swal.fire({
+              position: 'center',
+              icon: '{{ m.level_tag }}' == 'error' ? 'error' : 'success',
+              title: '{{ m }}',
+              showConfirmButton: false,
+              timer: 2500
+            })
+          </script>
+        {% endfor %}
+      {% endif %}
+
+      <div class="container-fluid py-4">
+
+        <!-- Header -->
+        <div class="page-header mb-4">
+          <h1 class="h3 mb-1">Gastronomía</h1>
+          <p class="mb-0 opacity-75">
+            Descubre sabores únicos y experiencias culinarias inolvidables.
+          </p>
         </div>
+
+        {% if package %}
+          <!-- Grid -->
+          <section class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+
+            {% for d in package %}
+            <article class="col">
+              <div class="gastro-card h-100">
+
+                {% if d.imagen %}
+                  <img src="{{ d.imagen.url }}" alt="{{ d.nombre }}" class="w-100 gastro-img">
+                {% else %}
+                  <img src="https://via.placeholder.com/600x400?text=Gastronomía" class="w-100 gastro-img">
+                {% endif %}
+
+                <span class="gastro-badge">
+                  <i class="ri-map-pin-line me-1"></i>{{ d.pais }}
+                </span>
+
+                <div class="gastro-body">
+                  <h2 class="gastro-title">{{ d.nombre }}</h2>
+
+                  {% if d.descripcion %}
+                    <p class="gastro-desc">{{ d.descripcion|truncatechars:95 }}</p>
+                  {% elif d.content %}
+                    <p class="gastro-desc">
+                      {{ d.content.html|safe|striptags|truncatechars:95 }}
+                    </p>
+                  {% endif %}
+
+                  <div class="gastro-footer">
+                    <span>
+                      <i class="ri-earth-line me-1"></i>{{ d.pais }}
+                    </span>
+                    <span class="fw-semibold text-primary">
+                      Ver más →
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </article>
+            {% endfor %}
+
+          </section>
+        {% else %}
+          <div class="alert alert-info">No hay experiencias gastronómicas registradas.</div>
+        {% endif %}
+
       </div>
     </div>
   </div>
+</div>
 
-  <!-- Modal dinámico -->
-  <div class="modal fade fadeInUp" id="ModalOptions" data-bs-backdrop="static"></div>
+<!-- Modal -->
+<div class="modal fade fadeInUp" id="ModalOptions" data-bs-backdrop="static"></div>
+
 {% endblock %}
-{% block extra_js %}
-  <script type="text/javascript">
-    function creationModal(url) {
-      $('#ModalOptions').load(url, function () {
-        $(this).modal('show')
-      })
-    }
-    function editModal(url) {
-      $('#ModalOptions').load(url, function () {
-        $(this).modal('show')
-      })
-    }
-    
-    function deleteE(id) {
-      console.log('id recibidooooo es:', id)
-      const swalWithBootstrapButtons = Swal.mixin({
-        customClass: {
-          confirmButton: 'btn btn-success',
-          cancelButton: 'btn btn-danger m-3'
-        },
-        buttonsStyling: false
-      })
-    
-      Swal.fire({
-        html: '<div class="mt-3"><lord-icon src="https://cdn.lordicon.com/wpyrrmcq.json" trigger="loop" delay="700" colors="primary:#c71f16" style="width:100px;height:100px"></lord-icon><div class="mt-4 pt-2 fs-15 mx-5"><h4>¿Está seguro?</h4><p class="text-muted mx-4 mb-0">¡Este cambio no se puede deshacer!</p></div></div>',
-        showCancelButton: true,
-        confirmButtonText: 'Confirmar',
-        cancelButtonText: 'Cancelar',
-        reverseButtons: true
-      }).then((result) => {
-        if (result.isConfirmed) {
-          window.location.href = "{% url 'turism:destination_delete' 0 %}".replace('0', id)
-        }
-      })
-    }
-  </script>
 
-  <script>
-    // Funcionalidad de ordenamiento para la tabla
-    document.addEventListener('DOMContentLoaded', function () {
-      const getCellValue = (tr, idx) => tr.children[idx].innerText || tr.children[idx].textContent
-    
-      const comparer = (idx, asc) => (a, b) => ((v1, v2) => (v1 !== '' && v2 !== '' && !isNaN(v1) && !isNaN(v2) ? v1 - v2 : v1.toString().localeCompare(v2)))(getCellValue(asc ? a : b, idx), getCellValue(asc ? b : a, idx))
-    
-      document.querySelectorAll('th[data-sort]').forEach((th) => {
-        th.addEventListener('click', function () {
-          const table = this.closest('table')
-          const tbody = table.querySelector('tbody')
-          const index = Array.from(this.parentNode.children).indexOf(this)
-          const asc = this.getAttribute('data-sort-direction') === 'asc'
-    
-          // Reset all sort directions
-          table.querySelectorAll('th[data-sort]').forEach((header) => {
-            header.removeAttribute('data-sort-direction')
-            header.querySelector('i').className = 'fas fa-sort'
-          })
-    
-          // Set current sort direction
-          this.setAttribute('data-sort-direction', asc ? 'desc' : 'asc')
-          this.querySelector('i').className = asc ? 'fas fa-sort-down' : 'fas fa-sort-up'
-    
-          // Sort the table
-          Array.from(tbody.querySelectorAll('tr'))
-            .sort(comparer(index, asc))
-            .forEach((tr) => tbody.appendChild(tr))
-        })
-      })
+{% block extra_js %}
+<script type="text/javascript">
+  function creationModal(url) {
+    $('#ModalOptions').load(url, function () {
+      $(this).modal('show')
     })
-  </script>
+  }
+  function editModal(url) {
+    $('#ModalOptions').load(url, function () {
+      $(this).modal('show')
+    })
+  }
+</script>
 {% endblock %}

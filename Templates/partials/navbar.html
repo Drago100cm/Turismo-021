@@ -1,14 +1,15 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top" id="mainNavbar">
   <div class="container-fluid">
+
     <!-- Botón sidebar -->
-    <button class="btn btn-outline me-3" id="sidebarToggle" type="button">
+    <button class="btn btn-outline-light me-3 d-flex align-items-center" id="sidebarToggle" type="button">
       <i class="fas fa-bars"></i>
-      <span class="d-none d-md-inline ms-1">Menú</span>
+      <span class="d-none d-md-inline ms-2">Menú</span>
     </button>
 
     <!-- Brand -->
-    <a class="navbar-brand d-flex align-items-center" href="{% url 'turism:home' %}">
-      <span class="fw-bold">Panel Turismo</span>
+    <a class="navbar-brand fw-bold" href="{% url 'turism:home' %}">
+      <i class="fas fa-map-marked-alt me-2"></i>Panel Turismo
     </a>
 
     <!-- Toggler móvil -->
@@ -18,30 +19,32 @@
 
     <!-- Contenido -->
     <div class="collapse navbar-collapse" id="navbarContent">
-      <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center">
+      <ul class="navbar-nav ms-auto align-items-center gap-2">
 
         <!-- Modo oscuro -->
-        <li class="nav-item me-2">
-          <button id="darkModeToggle" class="btn btn-sm btn-outline-light" type="button" title="Modo oscuro">
-            🌙
+        <li class="nav-item">
+          <button id="darkModeToggle" class="btn btn-sm btn-outline-light px-3" type="button"
+                  title="Modo oscuro">
+            <span id="darkModeIcon">🌙</span>
           </button>
         </li>
 
         <!-- Perfil -->
         <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle" href="#" id="profileDropdown" role="button"
-             data-bs-toggle="dropdown" aria-expanded="false">
+          <a class="nav-link dropdown-toggle d-flex align-items-center fw-semibold" href="#"
+             role="button" data-bs-toggle="dropdown">
+            <i class="fas fa-user-circle me-2 fs-5"></i>
             {{ request.user.username }}
           </a>
-          <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="profileDropdown">
+          <ul class="dropdown-menu dropdown-menu-end shadow-lg rounded-3">
             <li>
               <a class="dropdown-item" href="{% url 'turism:profil' pk=request.user.id %}">
-                <i class="fas fa-user me-2"></i>Perfil
+                <i class="fas fa-user me-2 text-primary"></i>Perfil
               </a>
             </li>
             <li><hr class="dropdown-divider"></li>
             <li>
-              <a class="dropdown-item" href="{% url 'turism:logout' %}">
+              <a class="dropdown-item text-danger" href="{% url 'turism:logout' %}">
                 <i class="fas fa-sign-out-alt me-2"></i>Cerrar sesión
               </a>
             </li>
@@ -53,16 +56,98 @@
   </div>
 </nav>
 
+<!-- ================== ESTILOS ================== -->
 <style>
-  #mainNavbar {
-    z-index: 1030;
-    transition: all 0.3s ease;
+:root {
+  --sidebar-width: 250px;
+  --navbar-dark: #111827;
+  --navbar-dark-soft: #1f2937;
+}
+
+#mainNavbar {
+  z-index: 1030;
+  transition: margin-left 0.3s ease, width 0.3s ease;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 25px rgba(0,0,0,.2);
+}
+
+/* Cuando el sidebar está abierto */
+@media (min-width: 992px) {
+  body.sidebar-open #mainNavbar {
+    margin-left: var(--sidebar-width);
+    width: calc(100% - var(--sidebar-width));
+  }
+}
+
+/* Dropdown bonito */
+.dropdown-menu {
+  animation: fadeDown .3s ease;
+}
+
+@keyframes fadeDown {
+  from { opacity: 0; transform: translateY(-10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ================== MODO OSCURO ================== */
+body.dark-mode {
+  background-color: #0f172a;
+  color: #e5e7eb;
+}
+
+body.dark-mode .navbar {
+  background-color: var(--navbar-dark) !important;
+}
+
+body.dark-mode .dropdown-menu {
+  background-color: var(--navbar-dark-soft);
+}
+
+body.dark-mode .dropdown-item {
+  color: #e5e7eb;
+}
+
+body.dark-mode .dropdown-item:hover {
+  background-color: #374151;
+}
+</style>
+
+<!-- ================== SCRIPT ================== -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+  /* ========== SIDEBAR ========== */
+  const sidebarToggle = document.getElementById('sidebarToggle')
+  sidebarToggle?.addEventListener('click', () => {
+    document.body.classList.toggle('sidebar-open')
+  })
+
+  /* ========== MODO OSCURO ========== */
+  const darkToggle = document.getElementById('darkModeToggle')
+  const icon = document.getElementById('darkModeIcon')
+
+  function enableDarkMode() {
+    document.body.classList.add('dark-mode')
+    icon.textContent = '☀️'
+    localStorage.setItem('theme', 'dark')
   }
 
-  @media (min-width: 992px) {
-    body.sidebar-open #mainNavbar {
-      margin-left: 250px;
-      width: calc(94% - var(--sidebar-width));
-    }
+  function disableDarkMode() {
+    document.body.classList.remove('dark-mode')
+    icon.textContent = '🌙'
+    localStorage.setItem('theme', 'light')
   }
-</style>
+
+  // Estado guardado
+  if (localStorage.getItem('theme') === 'dark') {
+    enableDarkMode()
+  }
+
+  darkToggle.addEventListener('click', () => {
+    document.body.classList.contains('dark-mode')
+      ? disableDarkMode()
+      : enableDarkMode()
+  })
+
+})
+</script>

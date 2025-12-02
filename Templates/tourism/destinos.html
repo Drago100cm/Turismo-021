@@ -1,158 +1,197 @@
 {% extends 'partials/home1.html' %}
 {% load static %}
 
-{% block title %}
-  Destinos
-{% endblock %}
+{% block title %}Destinos{% endblock %}
 
 {% block content %}
-  <div class="main-content">
-    <div class="page-content">
-      <div class="container-fluid">
-        {% block pagetitle %}
+<div class="main-content">
+  <div class="page-content">
+    <div class="container-fluid">
 
-        {% endblock %}
+      {% block pagetitle %}{% endblock %}
 
-        <!-- Mensajes -->
-        {% if messages %}
-          {% for m in messages %}
-            <script>
-              Swal.fire({
-                position: 'center',
-                icon: '{{ m.level_tag }}' == 'error' ? 'error' : 'success',
-                title: '{{ m }}',
-                showConfirmButton: false,
-                timer: 2500
-              })
-            </script>
-          {% endfor %}
-        {% endif %}
-        <div class="container-fluid py-4">
-          <!-- Header -->
-          <header class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
-            <div>
-              <h1 class="h3 mb-1">Destinos turísticos</h1>
-              <p class="text-muted mb-0">Lista de destinos registrados en el sistema.</p>
+      <!-- ================= MENSAJES ================= -->
+      {% if messages %}
+        {% for m in messages %}
+          <script>
+            Swal.fire({
+              position: 'center',
+              icon: '{{ m.level_tag }}' === 'error' ? 'error' : 'success',
+              title: '{{ m }}',
+              showConfirmButton: false,
+              timer: 2500
+            })
+          </script>
+        {% endfor %}
+      {% endif %}
+
+      <div class="container-fluid py-4">
+
+        <!-- ================= HEADER ================= -->
+        <header class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+          <div>
+            <h1 class="fw-bold mb-1">🌎 Destinos turísticos</h1>
+            <p class="text-muted mb-0">
+              Explora los destinos registrados en la plataforma
+            </p>
+          </div>
+        </header>
+
+        {% if destination %}
+        <!-- ================= GRID ================= -->
+        <section class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+
+          {% for d in destination %}
+          <article class="col">
+            <div class="card destination-card h-100 border-0">
+
+              <!-- IMAGEN -->
+              <div class="destination-img-wrapper">
+                {% if d.imagen %}
+                  <img src="{{ d.imagen.url }}" alt="{{ d.nombre }}" />
+                {% else %}
+                  <img src="https://via.placeholder.com/600x400?text=Destino" />
+                {% endif %}
+              </div>
+
+              <!-- BODY -->
+              <div class="card-body d-flex flex-column">
+
+                <!-- PAIS -->
+                <span class="badge bg-primary-subtle text-primary mb-2">
+                  <i class="ri-map-pin-line me-1"></i>{{ d.pais }}
+                </span>
+
+                <!-- NOMBRE -->
+                <h5 class="fw-semibold mb-2">{{ d.nombre }}</h5>
+
+                <!-- DESCRIPCIÓN -->
+                {% if d.descripcion %}
+                  <p class="text-muted small mb-3">
+                    {{ d.descripcion|truncatechars:100 }}
+                  </p>
+                {% elif d.content %}
+                  <p class="text-muted small mb-3">
+                    {{ d.content.html|safe|striptags|truncatechars:100 }}
+                  </p>
+                {% endif %}
+
+                <!-- FOOTER -->
+                <div class="mt-auto d-flex justify-content-between align-items-center">
+                  <small class="text-muted">
+                    <i class="ri-earth-line me-1"></i>{{ d.pais }}
+                  </small>
+                </div>
+              </div>
             </div>
-          </header>
+          </article>
+          {% endfor %}
 
-          {% if destination %}
-            <!-- Grid de destinos -->
-            <section class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
-              {% for d in destination %}
-                <article class="col">
-                  <div class="card h-100 shadow-sm border-0">
-                    {# Imagen del destino #}
-                    {% if d.imagen %}
-                      <img src="{{ d.imagen.url }}" alt="{{ d.nombre }} - {{ d.pais }}" class="card-img-top" style="width: 100%; height: 300px;"/>
-                    {% else %}
-                      <img src="https://via.placeholder.com/600x400?text=Destino" alt="Destino sin imagen" class="card-img-top" />
-                    {% endif %}
+        </section>
+        {% else %}
+          <div class="alert alert-info">
+            No hay destinos registrados todavía.
+          </div>
+        {% endif %}
 
-                    <div class="card-body d-flex flex-column">
-                      <!-- Header de la card: país + 3 puntos -->
-                      <div class="d-flex justify-content-between align-items-start mb-2">
-                        <span class="badge bg-primary bg-opacity-10 text-primary"><i class="ri-map-pin-line me-1 align-bottom"></i>{{ d.pais }}</span>
-
-                      </div>
-
-                      {# Nombre del destino #}
-                      <h2 class="h5 mb-2">{{ d.nombre }}</h2>
-
-                      {# Descripción / contenido corto #}
-                      {% if d.descripcion %}
-                        <p class="text-muted small mb-3">{{ d.descripcion|truncatechars:100 }}</p>
-                      {% elif d.content %}
-                        <p class="text-muted small mb-3">{{ d.content.html|safe|striptags|truncatechars:100 }}</p>
-                      {% endif %}
-
-                      <!-- Footer de la card -->
-                      <div class="mt-auto d-flex justify-content-between align-items-center">
-                        <span class="text-muted small"><i class="ri-earth-line me-1 align-bottom"></i>{{ d.pais }}</span>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              {% endfor %}
-            </section>
-          {% else %}
-            <div class="alert alert-info mb-0">No hay destinos registrados todavía.</div>
-          {% endif %}
-        </div>
       </div>
     </div>
   </div>
+</div>
 
-  <!-- Modal dinámico -->
-  <div class="modal fade fadeInUp" id="ModalOptions" data-bs-backdrop="static"></div>
+<!-- ============== MODAL ================= -->
+<div class="modal fade fadeInUp" id="ModalOptions" data-bs-backdrop="static"></div>
+
 {% endblock %}
-{% block extra_js %}
-  <script type="text/javascript">
-    function creationModal(url) {
-      $('#ModalOptions').load(url, function () {
-        $(this).modal('show')
-      })
-    }
-    function editModal(url) {
-      $('#ModalOptions').load(url, function () {
-        $(this).modal('show')
-      })
-    }
-    
-    function deleteE(id) {
-      console.log('id recibidooooo es:', id)
-      const swalWithBootstrapButtons = Swal.mixin({
-        customClass: {
-          confirmButton: 'btn btn-success',
-          cancelButton: 'btn btn-danger m-3'
-        },
-        buttonsStyling: false
-      })
-    
-      Swal.fire({
-        html: '<div class="mt-3"><lord-icon src="https://cdn.lordicon.com/wpyrrmcq.json" trigger="loop" delay="700" colors="primary:#c71f16" style="width:100px;height:100px"></lord-icon><div class="mt-4 pt-2 fs-15 mx-5"><h4>¿Está seguro?</h4><p class="text-muted mx-4 mb-0">¡Este cambio no se puede deshacer!</p></div></div>',
-        showCancelButton: true,
-        confirmButtonText: 'Confirmar',
-        cancelButtonText: 'Cancelar',
-        reverseButtons: true
-      }).then((result) => {
-        if (result.isConfirmed) {
-          window.location.href = "{% url 'turism:destination_delete' 0 %}".replace('0', id)
-        }
-      })
-    }
-  </script>
 
-  <script>
-    // Funcionalidad de ordenamiento para la tabla
-    document.addEventListener('DOMContentLoaded', function () {
-      const getCellValue = (tr, idx) => tr.children[idx].innerText || tr.children[idx].textContent
-    
-      const comparer = (idx, asc) => (a, b) => ((v1, v2) => (v1 !== '' && v2 !== '' && !isNaN(v1) && !isNaN(v2) ? v1 - v2 : v1.toString().localeCompare(v2)))(getCellValue(asc ? a : b, idx), getCellValue(asc ? b : a, idx))
-    
-      document.querySelectorAll('th[data-sort]').forEach((th) => {
-        th.addEventListener('click', function () {
-          const table = this.closest('table')
-          const tbody = table.querySelector('tbody')
-          const index = Array.from(this.parentNode.children).indexOf(this)
-          const asc = this.getAttribute('data-sort-direction') === 'asc'
-    
-          // Reset all sort directions
-          table.querySelectorAll('th[data-sort]').forEach((header) => {
-            header.removeAttribute('data-sort-direction')
-            header.querySelector('i').className = 'fas fa-sort'
-          })
-    
-          // Set current sort direction
-          this.setAttribute('data-sort-direction', asc ? 'desc' : 'asc')
-          this.querySelector('i').className = asc ? 'fas fa-sort-down' : 'fas fa-sort-up'
-    
-          // Sort the table
-          Array.from(tbody.querySelectorAll('tr'))
-            .sort(comparer(index, asc))
-            .forEach((tr) => tbody.appendChild(tr))
-        })
-      })
+{% block extra_js %}
+
+<!-- ================= ESTILOS ================= -->
+<style>
+.destination-card {
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(0,0,0,.08);
+  transition: transform .35s ease, box-shadow .35s ease;
+}
+
+.destination-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 45px rgba(0,0,0,.15);
+}
+
+.destination-img-wrapper {
+  height: 260px;
+  overflow: hidden;
+  position: relative;
+}
+
+.destination-img-wrapper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .6s ease;
+}
+
+.destination-card:hover img {
+  transform: scale(1.08);
+}
+
+.badge {
+  font-size: .7rem;
+  padding: .45rem .65rem;
+  border-radius: 50px;
+}
+</style>
+
+<!-- ================= JS EXISTENTE ================= -->
+<script type="text/javascript">
+  function creationModal(url) {
+    $('#ModalOptions').load(url, function () {
+      $(this).modal('show')
     })
-  </script>
+  }
+
+  function editModal(url) {
+    $('#ModalOptions').load(url, function () {
+      $(this).modal('show')
+    })
+  }
+
+  function deleteE(id) {
+    const swalWithBootstrapButtons = Swal.mixin({
+      customClass: {
+        confirmButton: 'btn btn-success',
+        cancelButton: 'btn btn-danger m-3'
+      },
+      buttonsStyling: false
+    })
+
+    Swal.fire({
+      html: `
+      <div class="mt-3">
+        <lord-icon src="https://cdn.lordicon.com/wpyrrmcq.json"
+          trigger="loop"
+          delay="700"
+          colors="primary:#c71f16"
+          style="width:100px;height:100px">
+        </lord-icon>
+        <div class="mt-4">
+          <h4>¿Está seguro?</h4>
+          <p class="text-muted mb-0">Este cambio no se puede deshacer</p>
+        </div>
+      </div>`,
+      showCancelButton: true,
+      confirmButtonText: 'Confirmar',
+      cancelButtonText: 'Cancelar',
+      reverseButtons: true
+    }).then((result) => {
+      if (result.isConfirmed) {
+        window.location.href = "{% url 'turism:destination_delete' 0 %}".replace('0', id)
+      }
+    })
+  }
+</script>
+
 {% endblock %}

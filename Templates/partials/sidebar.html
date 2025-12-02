@@ -1,8 +1,10 @@
 {% load static %}
+
 <div class="sidebar-container" id="sidebarContainer">
   <aside class="sidebar">
-    <div class="sidebar-header">
 
+    <!-- HEADER -->
+    <div class="sidebar-header">
       <img src="{{ site_config.favicon.url }}" alt="Logo" class="sidebar-logo" />
       <h2 class="sidebar-title">Panel</h2>
       <p class="sidebar-subtitle">Turismo</p>
@@ -10,6 +12,7 @@
 
     {% with url_name=request.resolver_match.url_name %}
     <nav class="sidebar-menu">
+
       <a href="{% url 'turism:home' %}"
          class="menu-item {% if url_name == 'home' %}active{% endif %}">
         <i class="fas fa-home"></i>
@@ -55,117 +58,129 @@
         <span>Destinos</span>
       </a>
       {% endif %}
+
       {% if "turism.view_gastronomia" in request.user.get_all_permissions %}
       <a href="{% url 'turism:gastronomies' %}"
          class="menu-item {% if url_name == 'gastronomies' %}active{% endif %}">
-          <i class="fas fa-utensils"></i>
-        <span>Gastronomia</span>
-      </a>
-      {% endif %}
-      {% if "turism.view_siteconfiguration" in request.user.get_all_permissions %}
-      <a href="{% url 'turism:site_configuration' %}"
-         class="menu-item {% if url_name == 'site_configuration' %}active{% endif %}">
-          <i class="fas fa-cog"></i>  <!-- o fa-sliders-h / fa-tools / fa-wrench -->
-        <span>Configuración</span>
+        <i class="fas fa-utensils"></i>
+        <span>Gastronomía</span>
       </a>
       {% endif %}
 
+      {% if "turism.view_siteconfiguration" in request.user.get_all_permissions %}
+      <a href="{% url 'turism:site_configuration' %}"
+         class="menu-item {% if url_name == 'site_configuration' %}active{% endif %}">
+        <i class="fas fa-cog"></i>
+        <span>Configuración</span>
+      </a>
+      {% endif %}
 
     </nav>
     {% endwith %}
   </aside>
 </div>
 
+<!-- =================== ESTILOS =================== -->
 <style>
-  :root {
-    --sidebar-width: 150px;
-  }
+:root {
+  --sidebar-width: 250px;
+  --sidebar-bg-start: #0f172a;
+  --sidebar-bg-end: #1e3a8a;
+  --accent: #93c5fd;
+}
 
-  .sidebar-container {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 250px;
-    height: 100vh;
-    z-index: 1020;
-    transform: translateX(-100%);
-    transition: transform 0.3s ease;
-  }
+/* CONTENEDOR */
+.sidebar-container {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--sidebar-width);
+  height: 100vh;
+  z-index: 1020;
+  transform: translateX(-100%);
+  transition: transform 0.35s ease;
+}
 
+body.sidebar-open .sidebar-container {
+  transform: translateX(0);
+}
+
+/* SIDEBAR */
+.sidebar {
+  height: 100%;
+  background: linear-gradient(180deg, var(--sidebar-bg-start), var(--sidebar-bg-end));
+  color: #fff;
+  overflow-y: auto;
+  box-shadow: 12px 0 35px rgba(0,0,0,.35);
+}
+
+/* HEADER */
+.sidebar-header {
+  padding: 90px 20px 24px;
+  text-align: center;
+  border-bottom: 1px solid rgba(255,255,255,.15);
+}
+
+.sidebar-logo {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 8px rgba(0,0,0,.4));
+  margin-bottom: 10px;
+}
+
+.sidebar-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.sidebar-subtitle {
+  font-size: 0.75rem;
+  opacity: .75;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* MENU */
+.sidebar-menu {
+  padding: 12px 0 30px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  color: #e5e7eb;
+  font-size: .95rem;
+  text-decoration: none;
+  border-left: 4px solid transparent;
+  transition: all .25s ease;
+}
+
+.menu-item i {
+  width: 20px;
+  text-align: center;
+  opacity: .9;
+}
+
+.menu-item:hover {
+  background: rgba(255,255,255,.08);
+  border-left-color: var(--accent);
+  padding-left: 22px;
+  color: #fff;
+}
+
+.menu-item.active {
+  background: rgba(255,255,255,.15);
+  border-left-color: #fff;
+  font-weight: 600;
+}
+
+/* DESKTOP */
+@media (min-width: 992px) {
   body.sidebar-open .sidebar-container {
     transform: translateX(0);
   }
-
-  .sidebar {
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(135deg, #1f2933, #4a6cf7);
-    color: #ffffff;
-    overflow-y: auto;
-  }
-
-  .sidebar-header {
-    padding: 80px 20px 20px; /* espacio para el navbar */
-    text-align: center;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-  }
-
-  .sidebar-logo {
-    width: 80px;
-    height: 80px;
-    object-fit: contain;
-    margin-bottom: 10px;
-  }
-
-  .sidebar-title {
-    font-size: 1.2rem;
-    margin: 0;
-  }
-
-  .sidebar-subtitle {
-    font-size: 0.8rem;
-    opacity: 0.75;
-    margin: 0;
-  }
-
-  .sidebar-menu {
-    padding: 10px 0 20px;
-  }
-
-  .menu-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 11px 18px;
-    color: #ffffff;
-    text-decoration: none;
-    font-size: 0.95rem;
-    border-left: 3px solid transparent;
-    transition: background 0.2s ease, border-color 0.2s ease, padding-left 0.2s ease;
-  }
-
-  .menu-item i {
-    width: 20px;
-    text-align: center;
-    flex-shrink: 0;
-  }
-
-  .menu-item:hover {
-    background: rgba(255, 255, 255, 0.1);
-    border-left-color: #a5b4fc;
-    padding-left: 22px;
-    text-decoration: none;
-  }
-
-  .menu-item.active {
-    background: rgba(255, 255, 255, 0.15);
-    border-left-color: #ffffff;
-    font-weight: 600;
-  }
-
-  @media (min-width: 992px) {
-    body.sidebar-open .sidebar-container {
-      transform: translateX(0);
-    }
-  }
+}
 </style>

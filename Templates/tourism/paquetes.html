@@ -4,398 +4,261 @@
 {% block title %}Paquetes{% endblock title %}
 
 {% block content %}
+
+<!-- =======================
+     ESTILOS PREMIUM
+======================= -->
+<style>
+.package-item .card {
+  border-radius: 20px;
+  overflow: hidden;
+  transition: all .35s ease;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+}
+
+.package-item .card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 30px 60px rgba(0,0,0,.3);
+}
+
+/* Imagen */
+.package-item img {
+  transition: transform .6s ease;
+}
+
+.package-item .card:hover img {
+  transform: scale(1.08);
+}
+
+.package-item .position-relative::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,.55), transparent);
+  opacity: 0;
+  transition: opacity .4s ease;
+}
+
+.package-item .card:hover .position-relative::after {
+  opacity: 1;
+}
+
+/* Precio */
+.package-item .badge.bg-dark {
+  font-size: .95rem;
+  padding: 8px 14px;
+  border-radius: 12px;
+}
+
+/* Card body */
+.package-item .card-body {
+  padding: 1.4rem;
+}
+
+/* Título */
+.package-item .card-title {
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+/* Botones */
+.package-item .btn {
+  border-radius: 14px;
+  font-weight: 600;
+}
+
+/* Header */
+.page-header {
+  background: linear-gradient(135deg, #0b76ff, #1fa67a);
+  color: #fff;
+  border-radius: 22px;
+  padding: 28px;
+  box-shadow: 0 20px 45px rgba(0,0,0,.25);
+}
+
+/* Animación */
+.package-item {
+  animation: fadeUp .6s ease both;
+}
+
+@keyframes fadeUp {
+  from {opacity:0; transform:translateY(30px)}
+  to {opacity:1; transform:translateY(0)}
+}
+</style>
+
 <div class="main-content">
   <div class="page-content">
     <div class="container-fluid">
 
-      {% block pagetitle %}{% endblock pagetitle %}
-
-      <!-- Mensajes -->
-      {% if messages %}
-        {% for m in messages %}
-          <div class="alert alert-{{ m.tags }} alert-dismissible fade show" role="alert">
-            {{ m }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-          </div>
-        {% endfor %}
-      {% endif %}
-
-      <!-- Encabezado -->
-      <div class="row align-items-center mb-4">
-        <div class="col">
-          <h4 class="mb-0">Paquetes Turísticos</h4>
-          <p class="text-muted mb-0">Gestiona todos tus paquetes desde aquí</p>
+      <!-- HEADER -->
+      <div class="page-header d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
+        <div>
+          <h1 class="mb-1">Paquetes Turísticos</h1>
+          <p class="mb-0 opacity-75">Explora y gestiona experiencias increíbles</p>
         </div>
-        <div class="col-auto">
-          {% if perms.turism.add_paquete %}
-          <button type="button" class="btn btn-primary" onclick="creationModal('{% url 'turism:package_create' %}')">
-            <i class="ri-add-line me-1 align-bottom"></i> Agregar paquete
-          </button>
-          {% endif%}
-        </div>
+        {% if perms.turism.add_paquete %}
+        <button class="btn btn-light text-primary fw-bold"
+                onclick="creationModal('{% url 'turism:package_create' %}')">
+            <i class="ri-add-line me-1"></i> Nuevo paquete
+        </button>
+        {% endif %}
       </div>
 
-        <!-- Filtros y búsqueda -->
-        <div class="row mb-4">
-            <div class="col-md-6">
-
-            </div>
-            <div class="col-md-6">
-                <div class="d-flex gap-2 justify-content-md-end">
-
-                    <div class="input-group">
-                        <span class="input-group-text bg-light border-end-0">
-                        <i class="ri-search-line"></i>
-                        </span>
-                        <input type="text" class="form-control border-start-0" id="searchInput" 
-                            placeholder="Buscar paquetes...">
-                        <button class="btn btn-outline-secondary" type="button" id="clearSearch">
-                        <i class="ri-close-line"></i>
-                        </button>
-                    </div>
-                </div>
-                <div class="d-flex gap-2 justify-content-md-end">
-
-                    <select class="form-select form-select-sm" id="statusFilter" style="max-width: 200px;">
-                    <option value="">Todos los estados</option>
-                    <option value="available">Disponibles</option>
-                    <option value="unavailable">No disponibles</option>
-                    </select>
-                    <select class="form-select form-select-sm" id="sortSelect" style="max-width: 200px;">
-                    <option value="">Ordenar por</option>
-                    <option value="name">Nombre (A-Z)</option>
-                    <option value="price_asc">Precio (Menor a Mayor)</option>
-                    <option value="price_desc">Precio (Mayor a Menor)</option>
-                    <option value="duration">Duración (Días)</option>
-                    </select>
-                </div>
-            </div>
-        </div>
-
-      <!-- Estadísticas rápidas -->
-
-      <!-- Paquetes -->
-       
-        <div class="row g-4" id="packagesContainer">
-            {% for p in package %}
-            {% if p.disponible or request.user.is_staff or request.user.is_superuser %}
-            <div class="col-xl-4 col-md-6 package-item" 
-                data-name="{{ p.nombre|lower }}" 
-                data-price="{{ p.precio_total }}"
-                data-duration="{{ p.duracion_dias }}"
-                data-status="{% if p.disponible %}available{% else %}unavailable{% endif %}">
-            <div class="card shadow-sm border-0 h-100">
-                <!-- Header de la tarjeta -->
-                <div class="card-header bg-transparent border-bottom-0 position-relative pt-3">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <!-- Estado -->
-                        {% if p.disponible %}
-                        <span class="badge bg-success">Disponible</span>
-                        {% else %}
-                        <span class="badge bg-secondary">No disponible</span>
-                        {% endif %}
-                        
-                        <!-- Duración -->
-                        <span class="badge bg-info">
-                        <i class="ri-calendar-line me-1"></i>{{ p.duracion_dias }} día{{ p.duracion_dias|pluralize }}
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Imagen del paquete -->
-                <div class="position-relative overflow-hidden" style="height: 200px;">
-                {% if p.image %}
-                    <img src="{{ p.image.url }}" class="card-img-top h-100 w-100" alt="{{ p.nombre }}" style="object-fit: cover;">
-                {% else %}
-                    <div class="d-flex align-items-center justify-content-center h-100 bg-light">
-                      <img src="{% static 'media/media/default.jpg' %}" alt="{% static 'media/media/default.png' %}" width="100%" height="100%" style="object-fit: cover;">
-                    </div>
-                {% endif %}
-
-                <!-- Precio superpuesto -->
-                <div class="position-absolute bottom-0 end-0 m-2">
-                    <span class="badge bg-dark bg-opacity-75 fs-6">${{ p.precio_total }}</span>
-                </div>
-
-                <!-- Tres puntitos SOBRE la imagen -->
-                 {% if request.user.is_staff %}
-                  <div class="dropdown position-absolute top-0 end-0 m-2 z-3 text-end">
-                      <button class="btn btn-sm btn-light bg-white bg-opacity-75 rounded-circle shadow"
-                              type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Más opciones"
-                              style="width:2.25rem;height:2.25rem;display:inline-flex;align-items:center;justify-content:center;">
-                      <i class="ri-more-2-fill"></i>
-                      </button>
-
-                      <ul class="dropdown-menu dropdown-menu-end">
-                      <li>
-                          <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#packageModal"
-                          onclick="editModal('{% url 'turism:package_edit' p.id|stringformat:'d' %}')">
-                          <i class="ri-edit-line text-primary me-2"></i> Editar paquete
-                          </a>
-                      </li>
-                      <li>
-                          <a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#packageModal">
-                          <i class="ri-eye-line text-info me-2"></i> Ver detalles
-                          </a>
-                      </li>
-                      <li><hr class="dropdown-divider"></li>
-                      <li>
-                          <a class="dropdown-item text-danger" href="#" onclick="deleteE('{{ p.id }}', '{{ p.nombre }}')">
-                          <i class="ri-delete-bin-line me-2"></i> Eliminar paquete
-                          </a>
-                      </li>
-                      </ul>
-                  </div>
-                  {% endif  %}
-                </div>
-
-
-                <!-- Contenido de la tarjeta -->
-                <div class="card-body d-flex flex-column">
-                <h5 class="card-title text-truncate">{{ p.nombre }}</h5>
-                
-                <p class="card-text text-muted small flex-grow-1">
-                    {{ p.descripcion|truncatewords:15|default:"Paquete turístico completo." }}
-                </p>
-
-                <!-- Productos incluidos -->
-                <div class="mb-3">
-                    <small class="text-muted d-block mb-1">Productos incluidos:</small>
-                    <div class="d-flex flex-wrap gap-1">
-                    {% for prod in p.productos.all|slice:":3" %}
-                        <span class="badge bg-light text-dark border">{{ prod.nombre }}</span>
-                    {% endfor %}
-                    {% if p.productos.all.count > 3 %}
-                        <span class="badge bg-light text-muted border">+{{ p.productos.all.count|add:"-3" }} más</span>
-                    {% endif %}
-                    {% if not p.productos.all %}
-                        <span class="badge bg-warning bg-opacity-10 text-warning border">Sin productos</span>
-                    {% endif %}
-                    </div>
-                </div>
-
-                <!-- Botón de acción -->
-                <div class="mt-auto">
-                    {% if p.disponible %}
-                    <button class="btn btn-primary w-100" onclick="creationModal('{% url 'turism:reserva_user' p.id %}')">
-                        <i class="ri-shopping-cart-line me-1"></i> Reservar
-                    </button>
-                    {% else %}
-                    <button class="btn btn-outline-secondary w-100" disabled>
-                        <i class="ri-close-circle-line me-1"></i> No disponible
-                    </button>
-                    {% endif %}
-                </div>
-                </div>
-            </div>
-            </div>
-            {%endif%}
-            {% empty %}
-            <!-- Estado vacío -->
-            <div class="col-12">
-            <div class="text-center py-5">
-                <div class="mb-4">
-                <i class="ri-box-3-line text-muted" style="font-size: 4rem;"></i>
-                </div>
-                <h5 class="text-muted mb-3">No hay paquetes registrados</h5>
-                </button>
-            </div>
-            </div>
-            {% endfor %}
-        </div>
-
-      <!-- Mensaje de no resultados -->
-      <div class="row d-none" id="noResults">
-        <div class="col-12">
-          <div class="text-center py-5">
-            <div class="mb-4">
-              <i class="ri-search-line text-muted" style="font-size: 4rem;"></i>
-            </div>
-            <h5 class="text-muted mb-3">No se encontraron resultados</h5>
-            <p class="text-muted">Intenta con otros términos de búsqueda o ajusta los filtros</p>
-            <button class="btn btn-outline-secondary" onclick="clearFilters()">
-              <i class="ri-refresh-line me-1"></i> Limpiar filtros
+      <!-- FILTROS -->
+      <div class="row mb-4 g-2">
+        <div class="col-md-6">
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="ri-search-line"></i></span>
+            <input id="searchInput" type="text" class="form-control"
+                   placeholder="Buscar paquetes...">
+            <button class="btn btn-outline-secondary" id="clearSearch">
+              <i class="ri-close-line"></i>
             </button>
           </div>
         </div>
-      </div>
 
-      <!-- Paginación -->
-      {% if package.has_other_pages %}
-      <div class="row mt-4">
-        <div class="col">
-          <nav aria-label="Page navigation">
-            <ul class="pagination justify-content-center">
-              {% if package.has_previous %}
-                <li class="page-item">
-                  <a class="page-link" href="?page={{ package.previous_page_number }}" aria-label="Previous">
-                    <i class="ri-arrow-left-line"></i>
-                  </a>
-                </li>
-              {% else %}
-                <li class="page-item disabled">
-                  <span class="page-link"><i class="ri-arrow-left-line"></i></span>
-                </li>
-              {% endif %}
-              
-              {% for i in package.paginator.page_range %}
-                {% if package.number == i %}
-                  <li class="page-item active"><span class="page-link">{{ i }}</span></li>
-                {% else %}
-                  <li class="page-item"><a class="page-link" href="?page={{ i }}">{{ i }}</a></li>
-                {% endif %}
-              {% endfor %}
-              
-              {% if package.has_next %}
-                <li class="page-item">
-                  <a class="page-link" href="?page={{ package.next_page_number }}" aria-label="Next">
-                    <i class="ri-arrow-right-line"></i>
-                  </a>
-                </li>
-              {% else %}
-                <li class="page-item disabled">
-                  <span class="page-link"><i class="ri-arrow-right-line"></i></span>
-                </li>
-              {% endif %}
-            </ul>
-          </nav>
+        <div class="col-md-6 d-flex gap-2 justify-content-md-end">
+          <select class="form-select" id="statusFilter" style="max-width:200px">
+            <option value="">Todos</option>
+            <option value="available">Disponibles</option>
+            <option value="unavailable">No disponibles</option>
+          </select>
+
+          <select class="form-select" id="sortSelect" style="max-width:220px">
+            <option value="">Ordenar por</option>
+            <option value="name">Nombre A–Z</option>
+            <option value="price_asc">Precio ↑</option>
+            <option value="price_desc">Precio ↓</option>
+            <option value="duration">Duración</option>
+          </select>
         </div>
       </div>
-      {% endif %}
+
+      <!-- GRID -->
+      <div class="row g-4" id="packagesContainer">
+
+        {% for p in package %}
+        {% if p.disponible or request.user.is_staff %}
+        <div class="col-xl-4 col-md-6 package-item"
+             data-name="{{ p.nombre|lower }}"
+             data-price="{{ p.precio_total }}"
+             data-duration="{{ p.duracion_dias }}"
+             data-status="{% if p.disponible %}available{% else %}unavailable{% endif %}">
+
+          <div class="card h-100">
+
+            <!-- HEADER -->
+            <div class="card-header bg-transparent border-0 position-relative pt-3">
+              <div class="d-flex justify-content-between">
+                <span class="badge {% if p.disponible %}bg-success{% else %}bg-secondary{% endif %}">
+                  {{ p.disponible|yesno:"Disponible,No disponible" }}
+                </span>
+                <span class="badge bg-info">
+                  {{ p.duracion_dias }} día{{ p.duracion_dias|pluralize }}
+                </span>
+              </div>
+            </div>
+
+            <!-- IMAGEN -->
+            <div class="position-relative overflow-hidden" style="height:220px">
+              {% if p.image %}
+              <img src="{{ p.image.url }}" class="w-100 h-100" style="object-fit:cover;">
+              {% else %}
+              <img src="{% static 'media/media/default.jpg' %}" class="w-100 h-100" style="object-fit:cover;">
+              {% endif %}
+
+              <div class="position-absolute bottom-0 end-0 m-3">
+                <span class="badge bg-dark">${{ p.precio_total }}</span>
+              </div>
+            </div>
+
+            <!-- BODY -->
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title">{{ p.nombre }}</h5>
+
+              <p class="text-muted small">
+                {{ p.descripcion|truncatewords:18|default:"Experiencia turística completa." }}
+              </p>
+
+              <!-- Productos -->
+              <div class="mb-3">
+                {% for prod in p.productos.all|slice:":3" %}
+                  <span class="badge bg-light border text-dark">{{ prod.nombre }}</span>
+                {% endfor %}
+              </div>
+
+              <!-- BOTÓN -->
+              <div class="mt-auto">
+                {% if p.disponible %}
+                <button class="btn btn-primary w-100"
+                        onclick="creationModal('{% url 'turism:reserva_user' p.id %}')">
+                  <i class="ri-shopping-cart-2-line me-1"></i> Reservar
+                </button>
+                {% else %}
+                <button class="btn btn-outline-secondary w-100" disabled>
+                  No disponible
+                </button>
+                {% endif %}
+              </div>
+            </div>
+
+          </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+
     </div>
   </div>
 </div>
 
-<!-- Modal dinámico -->
-<div class="modal fade fadeInUp" id="ModalOptions" data-bs-backdrop="static"></div>
+<!-- MODAL -->
+<div class="modal fade" id="ModalOptions" data-bs-backdrop="static"></div>
+
 {% endblock content %}
+
 {% block extra_js %}
-<script type="text/javascript">
-  function creationModal(url){
-      $('#ModalOptions').load(url, function() {
-          $(this).modal('show');
-          $(this).find('.selectpicker').selectpicker(); // 💡 aquí también
-      });
-  }
-            function editModal(url){
-                $('#ModalOptions').load(url, function() {
-                        $(this).modal('show');
-               });
-            }
-            
-        function deleteE(id) {
-            console.log("id recibidooooo es:",id);
-            const swalWithBootstrapButtons = Swal.mixin({
-                customClass: {
-                    confirmButton: 'btn btn-success',
-                    cancelButton: 'btn btn-danger m-3'
-                },
-                buttonsStyling: false
-            });
-
-            Swal.fire({
-                html: '<div class="mt-3"><lord-icon src="https://cdn.lordicon.com/wpyrrmcq.json" trigger="loop" delay="700" colors="primary:#c71f16" style="width:100px;height:100px"></lord-icon><div class="mt-4 pt-2 fs-15 mx-5"><h4>¿Está seguro?</h4><p class="text-muted mx-4 mb-0">¡Este cambio no se puede deshacer!</p></div></div>',
-                showCancelButton: true,
-                confirmButtonText: 'Confirmar',
-                cancelButtonText: 'Cancelar',
-                reverseButtons: true
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    window.location.href = "{% url 'turism:package_delete' 0 %}".replace('0', id);
-
-                }
-            })
-        };
-         
-
-</script>
-
 <script>
-    
-  // Filtrado y búsqueda
-  document.addEventListener('DOMContentLoaded', function() {
-    const searchInput = document.getElementById('searchInput');
-    const statusFilter = document.getElementById('statusFilter');
-    const sortSelect = document.getElementById('sortSelect');
-    const clearSearch = document.getElementById('clearSearch');
-    const packagesContainer = document.getElementById('packagesContainer');
-    const noResults = document.getElementById('noResults');
-
-    function filterPackages() {
-      const searchTerm = searchInput.value.toLowerCase();
-      const statusValue = statusFilter.value;
-      let visibleCount = 0;
-
-      document.querySelectorAll('.package-item').forEach(item => {
-        const name = item.dataset.name;
-        const status = item.dataset.status;
-        let matchesSearch = name.includes(searchTerm);
-        let matchesStatus = !statusValue || status === statusValue;
-
-        if (matchesSearch && matchesStatus) {
-          item.style.display = 'block';
-          visibleCount++;
-        } else {
-          item.style.display = 'none';
-        }
-      });
-
-      // Mostrar/ocultar mensaje de no resultados
-      if (visibleCount === 0 && (searchTerm || statusValue)) {
-        noResults.classList.remove('d-none');
-        packagesContainer.classList.add('d-none');
-      } else {
-        noResults.classList.add('d-none');
-        packagesContainer.classList.remove('d-none');
-      }
-    }
-
-    function sortPackages() {
-      const sortValue = sortSelect.value;
-      const container = document.getElementById('packagesContainer');
-      const items = Array.from(container.getElementsByClassName('package-item'));
-
-      items.sort((a, b) => {
-        const aName = a.dataset.name;
-        const bName = b.dataset.name;
-        const aPrice = parseFloat(a.dataset.price) || 0;
-        const bPrice = parseFloat(b.dataset.price) || 0;
-        const aDuration = parseInt(a.dataset.duration) || 0;
-        const bDuration = parseInt(b.dataset.duration) || 0;
-
-        switch(sortValue) {
-          case 'name':
-            return aName.localeCompare(bName);
-          case 'price_asc':
-            return aPrice - bPrice;
-          case 'price_desc':
-            return bPrice - aPrice;
-          case 'duration':
-            return aDuration - bDuration;
-          default:
-            return 0;
-        }
-      });
-
-      // Reordenar elementos
-      items.forEach(item => container.appendChild(item));
-    }
-
-    function clearFilters() {
-      searchInput.value = '';
-      statusFilter.value = '';
-      sortSelect.value = '';
-      filterPackages();
-    }
-
-    // Event listeners
-    searchInput.addEventListener('input', filterPackages);
-    statusFilter.addEventListener('change', filterPackages);
-    sortSelect.addEventListener('change', sortPackages);
-    clearSearch.addEventListener('click', clearFilters);
-
-    // Inicializar
-    filterPackages();
+function creationModal(url){
+  $('#ModalOptions').load(url,function(){
+    $(this).modal('show');
   });
+}
+
+// FILTRADO
+document.addEventListener('DOMContentLoaded',()=>{
+  const search=document.getElementById('searchInput');
+  const status=document.getElementById('statusFilter');
+  const sort=document.getElementById('sortSelect');
+  const clear=document.getElementById('clearSearch');
+
+  const items=[...document.querySelectorAll('.package-item')];
+
+  function filter(){
+    const s=search.value.toLowerCase();
+    const st=status.value;
+
+    items.forEach(i=>{
+      const match=i.dataset.name.includes(s) && (!st||i.dataset.status===st);
+      i.style.display=match?'block':'none';
+    });
+  }
+
+  function sortItems(){
+    items.sort((a,b)=>{
+      if(sort.value==='name') return a.dataset.name.localeCompare(b.dataset.name);
+      if(sort.value==='price_asc') return a.dataset.price-b.dataset.price;
+      if(sort.value==='price_desc') return b.dataset.price-a.dataset.price;
+      if(sort.value==='duration') return a.dataset.duration-b.dataset.duration;
+      return 0;
+    }).forEach(i=>i.parentNode.appendChild(i));
+  }
+
+  search.addEventListener('input',filter);
+  status.addEventListener('change',filter);
+  sort.addEventListener('change',sortItems);
+  clear.addEventListener('click',()=>{search.value='';status.value='';filter();});
+});
 </script>
-{% endblock extra_js %}
+{% endblock %}

@@ -1,134 +1,123 @@
-    {% extends 'partials/base.html' %}
-    {% load static %}
+{% extends 'partials/base.html' %}
+{% load static %}
 
-    {% block title %}
-    Usuarios
-    {% endblock %}
+{% block title %}
+Usuarios
+{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
-    <!-- Header de perfil con imagen de portada y avatar -->
-<div class="profile-header mb-5">
 
-    {# FILA SUPERIOR: BOTÓN A LA DERECHA #}
-    <div class="d-flex justify-content-end mb-2">
-        {% if request.user.is_authenticated and request.user.pk == profile.pk %}
-            <a  onclick="editModal('{% url 'turism:user_edit' profile.id|stringformat:'d' %}')"
-               class="btn btn-sm btn-primary">
-                <i class="ri-edit-line me-1"></i> Editar perfil
-            </a>
-        {% endif %}
-    </div>
+    <!-- ================= HEADER PERFIL ================= -->
+    <div class="profile-header mb-5">
 
-    {# PORTADA #}
-    <div class="cover-container position-relative rounded-3 shadow-sm overflow-hidden mb-4">
-        {% if profile.cover %}
-            <img src="{{ profile.cover.url }}" alt="Portada" class="img-fluid w-100"
-                 style="height: 250px; object-fit: cover;">
-        {% else %}
-            <div class="bg-gradient-primary w-100 d-flex align-items-center justify-content-center"
-                 style="height: 250px;">
-                <div class="text-center text-white">
-                    <i class="ri-image-line display-4 d-block"></i>
-                    <small>No tienes una foto de portada</small>
+        <!-- Botón editar -->
+        <div class="d-flex justify-content-end mb-2">
+            {% if request.user.is_authenticated and request.user.pk == profile.pk %}
+                <a onclick="editModal('{% url 'turism:user_edit' profile.id|stringformat:'d' %}')"
+                   class="btn btn-sm btn-primary px-3 rounded-pill shadow-sm">
+                    <i class="ri-edit-line me-1"></i> Editar perfil
+                </a>
+            {% endif %}
+        </div>
+
+        <!-- Portada -->
+        <div class="cover-container position-relative rounded-4 shadow-sm overflow-hidden mb-5">
+            {% if profile.cover %}
+                <img src="{{ profile.cover.url }}" class="w-100"
+                     style="height:260px; object-fit:cover;">
+            {% else %}
+                <div class="bg-gradient-primary d-flex justify-content-center align-items-center text-white"
+                     style="height:260px;">
+                    <div class="text-center">
+                        <i class="ri-image-line display-4"></i>
+                        <small class="d-block">Sin foto de portada</small>
+                    </div>
                 </div>
-            </div>
-        {% endif %}
-        
-        <!-- Avatar de perfil -->
-        <div class="avatar-container position-absolute start-50 translate-middle" style="bottom: -75px;">
-            <div class="avatar-wrapper position-relative">
+            {% endif %}
+
+            <!-- Avatar -->
+            <div class="avatar-container position-absolute start-50 translate-middle"
+                 style="bottom:-75px;">
                 {% if profile.avatar %}
-                    <img src="{{ profile.avatar.url }}" alt="Foto de perfil" class="rounded-circle shadow"
-                         style="width: 150px; height: 150px; object-fit: cover; border: 5px solid #fff;">
+                    <img src="{{ profile.avatar.url }}"
+                         class="rounded-circle shadow avatar-img">
                 {% else %}
-                    <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center shadow"
-                         style="width: 150px; height: 150px; border: 5px solid #fff;">
-                        <i class="ri-user-3-line text-light" style="font-size: 5rem;"></i>
+                    <div class="rounded-circle bg-secondary d-flex align-items-center justify-content-center shadow avatar-img">
+                        <i class="ri-user-3-line text-light display-4"></i>
                     </div>
                 {% endif %}
             </div>
         </div>
-    </div>
 
-    <!-- Información del usuario -->
-    <div class="profile-info text-center mt-5 pt-4">
-        <h2 class="fw-bold text-primary mb-1">{{ profile.first_name }} {{ profile.last_name }}</h2>
-        <p class="text-muted mb-2">{{ profile.email }}</p>
-        
-        <div class="badge bg-info text-dark fs-6 mb-3 px-3 py-2">
-            <i class="ri-group-line me-1"></i>
-            {{ profile.groups.all.0.name|default:"Cliente" }}
+        <!-- Info Usuario -->
+        <div class="profile-info text-center mt-5 pt-4">
+            <h2 class="fw-bold">{{ profile.first_name }} {{ profile.last_name }}</h2>
+            <p class="text-muted">{{ profile.email }}</p>
+
+            <span class="badge bg-info mb-3 px-4 py-2">
+                <i class="ri-group-line me-1"></i>
+                {{ profile.groups.all.0.name|default:"Cliente" }}
+            </span>
+
+            <p class="text-muted max-w-600 mx-auto">
+                <i class="ri-suitcase-line me-1"></i>
+                Explora nuestros paquetes turísticos y vive experiencias inolvidables.
+            </p>
         </div>
-        
-        <p class="text-muted max-w-600 mx-auto">
-            <i class="ri-suitcase-3-fill me-1"></i>
-            Explora nuestros paquetes turísticos y reserva tu próxima aventura.
-        </p>
     </div>
-</div>
 
-
-    <!-- Estadísticas y acciones rápidas -->
+    <!-- ================= ESTADÍSTICAS ================= -->
     <div class="row mb-5">
         <div class="col-md-4 mb-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center">
-                    <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
-                         style="width: 60px; height: 60px;">
-                        <i class="ri-calendar-check-line text-primary fs-3"></i>
+            <div class="card text-center stat-card">
+                <div class="card-body">
+                    <div class="icon-circle bg-primary">
+                        <i class="ri-calendar-check-line"></i>
                     </div>
-                    <h5 class="card-title">Reservas activas</h5>
-                    <p class="card-text fs-2 fw-bold text-primary">
-                        {{ reservas_activas_count }}
-                    </p>
+                    <h6 class="mt-3">Reservas activas</h6>
+                    <h2 class="fw-bold text-primary">{{ reservas_activas_count }}</h2>
                     <a href="{% url 'turism:reservations' %}" class="btn btn-outline-primary btn-sm">
                         Ver todas
                     </a>
                 </div>
             </div>
         </div>
-        
+
         <div class="col-md-4 mb-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center">
-                    <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
-                         style="width: 60px; height: 60px;">
-                        <i class="ri-map-pin-2-line text-success fs-3"></i>
+            <div class="card text-center stat-card">
+                <div class="card-body">
+                    <div class="icon-circle bg-success">
+                        <i class="ri-map-pin-line"></i>
                     </div>
-                    <h5 class="card-title">Destinos visitados</h5>
-                    <p class="card-text fs-2 fw-bold text-success">
-                        {{ destinos_visitados_count }}
-                    </p>
+                    <h6 class="mt-3">Destinos visitados</h6>
+                    <h2 class="fw-bold text-success">{{ destinos_visitados_count }}</h2>
                     <a href="{% url 'turism:destinos' %}" class="btn btn-outline-success btn-sm">
                         Explorar
                     </a>
                 </div>
             </div>
         </div>
-        
+
         <div class="col-md-4 mb-3">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body text-center">
-                    <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
-                         style="width: 60px; height: 60px;">
-                        <i class="ri-star-smile-line text-warning fs-3"></i>
+            <div class="card text-center stat-card">
+                <div class="card-body">
+                    <div class="icon-circle bg-warning">
+                        <i class="ri-star-smile-line"></i>
                     </div>
-                    <h5 class="card-title">Puntos de fidelidad</h5>
-                    <p class="card-text fs-2 fw-bold text-warning">
-                        {{ puntos_fidelidad }}
-                    </p>
+                    <h6 class="mt-3">Puntos de fidelidad</h6>
+                    <h2 class="fw-bold text-warning">{{ puntos_fidelidad }}</h2>
                     <a href="#" class="btn btn-outline-warning btn-sm">Canjear</a>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Próximos viajes -->
-    <div class="card border-0 shadow-sm mb-4">
+    <!-- ================= PRÓXIMOS VIAJES ================= -->
+    <div class="card mb-4 shadow-sm border-0">
         <div class="card-header bg-white py-3">
             <h5 class="mb-0">
-                <i class="ri-flight-takeoff-line me-2"></i> Tus próximos viajes
+                <i class="ri-flight-takeoff-line me-2"></i> Próximos viajes
             </h5>
         </div>
         <div class="card-body">
@@ -136,57 +125,39 @@
                 {% if proximas_reservas %}
                     {% for r in proximas_reservas %}
                         <div class="col-md-6 mb-3">
-                            <div class="d-flex align-items-center border rounded p-3">
-                                <div class="flex-shrink-0">
-                                    {% if r.paquete.image %}
-                                        <img src="{{ r.paquete.image.url }}" alt="{{ r.paquete.nombre }}"
-                                             class="rounded" width="80" height="80"
-                                             style="object-fit: cover;">
-                                    {% else %}
-                                        <img src="https://via.placeholder.com/80x80" alt="Destino"
-                                             class="rounded" width="80" height="80">
-                                    {% endif %}
-                                </div>
-                                <div class="flex-grow-1 ms-3">
-                                    <h6 class="mb-1">{{ r.paquete.nombre }}</h6>
-                                    <p class="mb-1 text-muted small">
-                                        <i class="ri-calendar-line me-1"></i>
-                                        Reservado el {{ r.fecha_reserva|date:"d M, Y H:i" }}
-                                    </p>
-                                    {% if r.estado == "confirmada" %}
-                                        <span class="badge bg-info">
-                                            <i class="ri-checkbox-circle-line me-1"></i> Confirmada
-                                        </span>
-                                    {% elif r.estado == "pendiente" %}
-                                        <span class="badge bg-warning text-dark">
-                                            <i class="ri-time-line me-1"></i> Pendiente
-                                        </span>
-                                    {% else %}
-                                        <span class="badge bg-danger">
-                                            <i class="ri-close-circle-line me-1"></i> Cancelada
-                                        </span>
-                                    {% endif %}
+                            <div class="trip-card d-flex">
+                                <img src="{{ r.paquete.image.url|default:'https://via.placeholder.com/80' }}">
+                                <div class="ms-3">
+                                    <h6>{{ r.paquete.nombre }}</h6>
+                                    <small class="text-muted">
+                                        {{ r.fecha_reserva|date:"d M Y H:i" }}
+                                    </small><br>
+                                    <span class="badge 
+                                        {% if r.estado == 'confirmada' %}bg-info
+                                        {% elif r.estado == 'pendiente' %}bg-warning text-dark
+                                        {% else %}bg-danger{% endif %}">
+                                        {{ r.estado|title }}
+                                    </span>
                                 </div>
                             </div>
                         </div>
                     {% endfor %}
                 {% else %}
-                    <p class="text-muted text-center mb-0">
-                        Aún no tienes reservas. Empieza a planear tu primer viaje ✈️
+                    <p class="text-center text-muted">
+                        No tienes reservas aún ✈️
                     </p>
                 {% endif %}
             </div>
-            
+
             <div class="text-center mt-3">
                 <a href="{% url 'turism:paquetes' %}" class="btn btn-outline-primary">
-                    <i class="ri-add-circle-line me-1"></i> Agregar nueva reserva
+                    <i class="ri-add-circle-line me-1"></i> Nueva reserva
                 </a>
             </div>
         </div>
     </div>
-
-    <!-- Acciones rápidas -->
-    <div class="card border-0 shadow-sm">
+    <!-- ================= ACCIONES RÁPIDAS ================= -->
+    <div class="card shadow-sm border-0">
         <div class="card-header bg-white py-3">
             <h5 class="mb-0">
                 <i class="ri-flashlight-line me-2"></i> Acciones rápidas
@@ -195,183 +166,302 @@
         <div class="card-body">
             <div class="row text-center">
                 <div class="col-6 col-md-2 mb-3">
-                    <a href="{% url 'turism:paquetes' %}" class="text-decoration-none">
-                        <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
-                             style="width: 60px; height: 60px;">
-                            <i class="ri-box-3-line text-primary fs-4"></i>
-                        </div>
-                        <p class="mb-0 small">Paquetes</p>
+                    <a href="{% url 'turism:paquetes' %}" class="quick-link">
+                        <i class="ri-box-3-line"></i>
+                        <span>Paquetes</span>
                     </a>
                 </div>
                 <div class="col-6 col-md-2 mb-3">
-                    <a href="{% url 'turism:destinos' %}" class="text-decoration-none">
-                        <div class="bg-success bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
-                             style="width: 60px; height: 60px;">
-                            <i class="ri-map-pin-line text-success fs-4"></i>
-                        </div>
-                        <p class="mb-0 small">Destinos</p>
+                    <a href="{% url 'turism:destinos' %}" class="quick-link">
+                        <i class="ri-map-pin-line"></i>
+                        <span>Destinos</span>
                     </a>
                 </div>
                 <div class="col-6 col-md-2 mb-3">
-                    <a href="{% url 'turism:reservations' %}" class="text-decoration-none">
-                        <div class="bg-info bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
-                             style="width: 60px; height: 60px;">
-                            <i class="ri-calendar-event-line text-info fs-4"></i>
-                        </div>
-                        <p class="mb-0 small">Reservas</p>
+                    <a href="{% url 'turism:reservations' %}" class="quick-link">
+                        <i class="ri-calendar-line"></i>
+                        <span>Reservas</span>
                     </a>
                 </div>
                 <div class="col-6 col-md-2 mb-3">
-                    <a href="#" class="text-decoration-none">
-                        <div class="bg-warning bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
-                             style="width: 60px; height: 60px;">
-                            <i class="ri-team-line text-warning fs-4"></i>
-                        </div>
-                        <p class="mb-0 small">Clientes</p>
+                    <a href="#" class="quick-link">
+                        <i class="ri-user-3-line"></i>
+                        <span>Clientes</span>
                     </a>
                 </div>
                 <div class="col-6 col-md-2 mb-3">
-                    <a href="#" class="text-decoration-none">
-                        <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
-                             style="width: 60px; height: 60px;">
-                            <i class="ri-truck-line text-danger fs-4"></i>
-                        </div>
-                        <p class="mb-0 small">Proveedores</p>
+                    <a href="#" class="quick-link">
+                        <i class="ri-truck-line"></i>
+                        <span>Proveedores</span>
                     </a>
                 </div>
                 <div class="col-6 col-md-2 mb-3">
-                    <a href="#" class="text-decoration-none">
-                        <div class="bg-secondary bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center mb-2" 
-                             style="width: 60px; height: 60px;">
-                            <i class="ri-question-line text-secondary fs-4"></i>
-                        </div>
-                        <p class="mb-0 small">Ayuda</p>
+                    <a href="#" class="quick-link">
+                        <i class="ri-question-line"></i>
+                        <span>Ayuda</span>
                     </a>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
+</div> <!-- container -->
+
+<!-- ================= ESTILOS ================= -->
 <style>
-.profile-header {
-    position: relative;
+.avatar-img {
+    width:150px;
+    height:150px;
+    object-fit:cover;
+    border:5px solid #fff;
 }
 
 .cover-container {
-    background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%);
+    background: linear-gradient(135deg,#0d6efd,#0dcaf0);
+    box-shadow: inset 0 -80px 120px rgba(0,0,0,.25);
 }
 
-.avatar-container {
-    z-index: 2;
+.profile-info h2 {
+    text-shadow: 0 2px 6px rgba(0,0,0,.15);
 }
 
-.max-w-600 {
-    max-width: 600px;
+.max-w-600 { max-width:600px; }
+
+.stat-card {
+    border-radius:20px;
+    transition:.25s;
 }
 
-.bg-gradient-primary {
-    background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%) !important;
+.stat-card:hover {
+    transform: translateY(-6px);
+    box-shadow:0 20px 40px rgba(0,0,0,.15);
 }
 
+.icon-circle {
+    width:64px;
+    height:64px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:1.8rem;
+    color:#fff;
+    margin:auto;
+}
+
+.trip-card {
+    background:#f8f9fa;
+    border-radius:16px;
+    padding:15px;
+    transition:.2s;
+}
+
+.trip-card img {
+    width:80px;
+    height:80px;
+    border-radius:12px;
+    object-fit:cover;
+}
+
+.trip-card:hover {
+    background:#eef2ff;
+}
+
+.quick-link {
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    border-radius:16px;
+    padding:14px;
+    text-decoration:none;
+    color:#333;
+    transition:.25s;
+}
+
+.quick-link i {
+    font-size:1.6rem;
+    margin-bottom:6px;
+}
+
+.quick-link:hover {
+    background: rgba(13,110,253,.1);
+    transform: translateY(-4px);
+}
+
+/* ===== FONDO GENERAL ===== */
+body {
+    background: radial-gradient(
+        circle at top,
+        #e0f2ff,
+        #f8fafc 45%,
+        #eef2ff
+    );
+}
+
+/* ===== HEADER PERFIL GLASS ===== */
+.cover-container {
+    background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    position: relative;
+}
+
+.cover-container::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(to top, rgba(0,0,0,.55), transparent 60%);
+}
+
+/* ===== AVATAR EFECTO FLOTANTE ===== */
+.avatar-wrapper img,
+.avatar-wrapper div {
+    animation: float 5s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
+
+/* ===== TARJETAS GLASS PREMIUM ===== */
 .card {
-    transition: transform 0.2s ease-in-out;
+    background: rgba(255,255,255,.65);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255,255,255,.4);
 }
 
-.card:hover {
-    transform: translateY(-5px);
+/* Brillo superior */
+.card::before {
+    content:'';
+    position:absolute;
+    inset:0;
+    background: linear-gradient(
+        120deg,
+        rgba(255,255,255,.25),
+        transparent 40%
+    );
+    opacity:.6;
+    pointer-events:none;
 }
 
-.rounded-circle {
-    transition: transform 0.2s ease-in-out;
+/* ===== TARJETAS STATS ===== */
+.stat-card h2,
+.stat-card p {
+    text-shadow: 0 2px 8px rgba(0,0,0,.12);
 }
 
-.rounded-circle:hover {
-    transform: scale(1.05);
+.icon-circle {
+    box-shadow:
+        inset 0 0 0 2px rgba(255,255,255,.45),
+        0 12px 25px rgba(0,0,0,.25);
+}
+
+/* ===== VIAJES ========= */
+.trip-card {
+    background: rgba(255,255,255,.7);
+    backdrop-filter: blur(10px);
+}
+
+.trip-card:hover {
+    transform: scale(1.04);
+    box-shadow: 0 18px 40px rgba(0,0,0,.18);
+}
+
+/* ===== BOTONES ========= */
+.btn {
+    border-radius: 999px;
+    font-weight: 500;
+}
+
+.btn-outline-primary:hover {
+    background: linear-gradient(135deg,#0d6efd,#0dcaf0);
+    color:#fff;
+    border:none;
+}
+
+.btn-outline-success:hover {
+    background: linear-gradient(135deg,#22c55e,#4ade80);
+    color:#fff;
+}
+
+.btn-outline-warning:hover {
+    background: linear-gradient(135deg,#f59e0b,#fde68a);
+    color:#000;
+}
+
+/* ===== ACCIONES RÁPIDAS ===== */
+.quick-link {
+    background: rgba(255,255,255,.6);
+    backdrop-filter: blur(8px);
+    border:1px solid rgba(255,255,255,.45);
+    box-shadow:0 10px 25px rgba(0,0,0,.12);
+}
+
+.quick-link i {
+    background: linear-gradient(135deg,#0d6efd,#0dcaf0);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+}
+
+.quick-link:hover {
+    transform: translateY(-8px) scale(1.03);
+    box-shadow: 0 24px 50px rgba(0,0,0,.25);
+}
+
+/* ===== TEXTO MÁS ELEGANTE ===== */
+h2, h5 {
+    letter-spacing:.5px;
 }
 </style>
 
+<!-- ================= MODAL ================= -->
+<div class="modal fade" id="ModalOptions" data-bs-backdrop="static"></div>
 
-    <div class="modal fade fadeInUp" id="ModalOptions" data-bs-backdrop="static"></div>
 {% endblock %}
 
-    {% block extra_js %}
+{% block extra_js %}
+
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    var tooltipTriggerList = [].slice.call(
+document.addEventListener('DOMContentLoaded', function () {
+    const tooltipTriggerList = [].slice.call(
         document.querySelectorAll('[data-bs-toggle="tooltip"]')
     );
-    tooltipTriggerList.map(function(tooltipTriggerEl) {
-        return new bootstrap.Tooltip(tooltipTriggerEl);
-    });
+    tooltipTriggerList.map(el => new bootstrap.Tooltip(el));
 });
 </script>
-    <script type="text/javascript">
-        function creationModal(url) {
-        $('#ModalOptions').load(url, function () {
-            $(this).modal('show')
-        })
-        }
-        function editModal(url) {
-        $('#ModalOptions').load(url, function () {
-            $(this).modal('show')
-        })
-        }
-        
-        function deleteE(id) {
-        console.log('id recibidooooo es:', id)
-        const swalWithBootstrapButtons = Swal.mixin({
-            customClass: {
-            confirmButton: 'btn btn-success',
-            cancelButton: 'btn btn-danger m-3'
-            },
-            buttonsStyling: false
-        })
-        
-        Swal.fire({
-            html: '<div class="mt-3"><lord-icon src="https://cdn.lordicon.com/wpyrrmcq.json" trigger="loop" delay="700" colors="primary:#c71f16" style="width:100px;height:100px"></lord-icon><div class="mt-4 pt-2 fs-15 mx-5"><h4>¿Está seguro?</h4><p class="text-muted mx-4 mb-0">¡Este cambio no se puede deshacer!</p></div></div>',
-            showCancelButton: true,
-            confirmButtonText: 'Confirmar',
-            cancelButtonText: 'Cancelar',
-            reverseButtons: true
-        }).then((result) => {
-            if (result.isConfirmed) {
-            window.location.href = "{% url 'turism:user_delete' 0 %}".replace('0', id)
-            }
-        })
-        }
-    </script>
 
-    <script>
-        // Funcionalidad de ordenamiento para la tabla
-        document.addEventListener('DOMContentLoaded', function () {
-        const getCellValue = (tr, idx) => tr.children[idx].innerText || tr.children[idx].textContent
-        
-        const comparer = (idx, asc) => (a, b) => ((v1, v2) => (v1 !== '' && v2 !== '' && !isNaN(v1) && !isNaN(v2) ? v1 - v2 : v1.toString().localeCompare(v2)))(getCellValue(asc ? a : b, idx), getCellValue(asc ? b : a, idx))
-        
-        document.querySelectorAll('th[data-sort]').forEach((th) => {
-            th.addEventListener('click', function () {
-            const table = this.closest('table')
-            const tbody = table.querySelector('tbody')
-            const index = Array.from(this.parentNode.children).indexOf(this)
-            const asc = this.getAttribute('data-sort-direction') === 'asc'
-        
-            // Reset all sort directions
-            table.querySelectorAll('th[data-sort]').forEach((header) => {
-                header.removeAttribute('data-sort-direction')
-                header.querySelector('i').className = 'fas fa-sort'
-            })
-        
-            // Set current sort direction
-            this.setAttribute('data-sort-direction', asc ? 'desc' : 'asc')
-            this.querySelector('i').className = asc ? 'fas fa-sort-down' : 'fas fa-sort-up'
-        
-            // Sort the table
-            Array.from(tbody.querySelectorAll('tr'))
-                .sort(comparer(index, asc))
-                .forEach((tr) => tbody.appendChild(tr))
-            })
-        })
-        })
-    </script>
-    {% endblock %}
+<script>
+function editModal(url){
+    $('#ModalOptions').load(url, function(){
+        $(this).modal('show')
+    })
+}
+</script>
+
+<script>
+function deleteE(id){
+    const swalWithBootstrapButtons = Swal.mixin({
+        customClass:{
+            confirmButton:'btn btn-success',
+            cancelButton:'btn btn-danger m-3'
+        },
+        buttonsStyling:false
+    })
+
+    Swal.fire({
+        html: `<h4>¿Estás seguro?</h4><p>No se puede deshacer</p>`,
+        showCancelButton:true,
+        confirmButtonText:'Confirmar',
+        cancelButtonText:'Cancelar'
+    }).then((result)=>{
+        if(result.isConfirmed){
+            window.location.href =
+                "{% url 'turism:user_delete' 0 %}".replace('0',id)
+        }
+    })
+}
+</script>
+
+{% endblock %}

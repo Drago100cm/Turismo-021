@@ -81,17 +81,11 @@ WSGI_APPLICATION = 'config.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'turismo',       # Nombre de tu base de datos
-        'USER': 'root',               # Usuario de MySQL
-        'PASSWORD': '',       # Contraseña de MySQL
-        'HOST': 'localhost',               # o la IP del servidor MySQL
-        'PORT': '3306',                    # Puerto por defecto de MySQL
-        'OPTIONS': {
-            'init_command': "SET sql_mode='STRICT_TRANS_TABLES'",
-        }
+        'ENGINE': 'django.db.backends.sqlite3',
+        'NAME': BASE_DIR / 'db.sqlite3',
     }
 }
+
 
 
 
